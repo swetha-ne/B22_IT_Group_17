@@ -14,7 +14,8 @@ pipeline {
     }
 
     environment {
-        QA_BASE_URL = "${params.QA_APP_URL}"
+        QA_BASE_URL = "${params.QA_APP_URL ?: 'http://127.0.0.1:8187'}"
+        QA_BROWSER = "${params.BROWSER ?: 'edge'}"
     }
 
     stages {
@@ -37,7 +38,7 @@ pipeline {
                     usernamePassword(credentialsId: 'qa-224002l-admin',
                         usernameVariable: 'QA_ADMIN_USERNAME', passwordVariable: 'QA_ADMIN_PASSWORD')
                 ]) {
-                    bat 'mvn -B clean test -Dcucumber.filter.tags=@224002L -Dheadless=true -Dbrowser=%BROWSER% -Dmaven.test.failure.ignore=true'
+                    bat 'mvn -B clean test -Dcucumber.filter.tags=@224002L -Dheadless=true -Dbrowser=%QA_BROWSER% -Dmaven.test.failure.ignore=true'
                 }
                 script {
                     def outcome = powershell(returnStatus: true, script: '& ./ci/check-results.ps1')
