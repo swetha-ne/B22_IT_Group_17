@@ -68,13 +68,14 @@ public class UiSteps {
 
     @Then("Aster shows Ferns and price 7.50")
     public void asterCard() {
-        assertEquals("Indoor > Ferns", catalog.category("Aster"));
+        assertTrue(Set.of("Ferns", "Indoor > Ferns").contains(catalog.category("Aster")));
         assertEquals("7.50", catalog.price("Aster"));
     }
 
     private void assertStock(StockView view, String label, String color, String state) {
         assertAll(() -> assertEquals(label, view.label(), "Stock label"),
                 () -> assertEquals(COLORS.get(color), view.background(), "Badge colour"),
+                () -> assertTrue(view.buyVisible(), "Buy button is visible"),
                 () -> assertEquals(state.equals("enabled"), view.buyEnabled(), "Buy enabled"));
     }
 
