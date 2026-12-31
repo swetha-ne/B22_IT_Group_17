@@ -25,6 +25,8 @@ def validate(results, member, manifest_path):
         raise ValueError("JUnit execution results are missing")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path else {}
     expected = set(manifest.get("caseIds", []))
+    if manifest_path and not expected:
+        raise ValueError("Case manifest is empty")
     seen = set()
     known = []
     for case in cases:
