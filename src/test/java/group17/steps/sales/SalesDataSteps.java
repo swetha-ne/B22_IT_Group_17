@@ -5,6 +5,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -23,6 +24,17 @@ public final class SalesDataSteps {
     @Given("these plants exist:")
     public void plants(DataTable table) {
         table.asMaps().forEach(row -> create(row.get("name"), new BigDecimal(row.get("price")), Integer.parseInt(row.get("stock"))));
+    }
+
+    // Sales are made in the order of the table. A plant that appears twice is created once.
+    @Given("these sales exist:")
+    public void sales(DataTable table) {
+        for (Map<String, String> row : table.asMaps()) {
+            choosePlant(row.get("plant"), new BigDecimal(row.get("price")));
+            int quantity = Integer.parseInt(row.get("quantity"));
+            if (row.get("customer").equals("Client")) buy(quantity);
+            else sellTimes(quantity, 1);
+        }
     }
 
     @Given("the Admin sells {int} of the plant {int} times")
@@ -60,6 +72,16 @@ public final class SalesDataSteps {
     public void noSale() {
         assertEquals(List.of(), context.admin().saleIds(context.plantId, context.plantName),
                 "Sale IDs of " + context.plantName);
+    }
+
+    private void choosePlant(String name, BigDecimal price) {
+        String fullName = name + " " + context.suffix;
+        if (!context.createdPlants.containsValue(fullName)) create(name, price, 50);
+        context.createdPlants.forEach((id, plant) -> {
+            if (plant.equals(fullName)) context.plantId = id;
+        });
+        context.plantName = fullName;
+        context.unitPrice = price;
     }
 
     private void create(String name, BigDecimal price, int stock) {
