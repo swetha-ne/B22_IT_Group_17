@@ -42,7 +42,7 @@ globalRoles.addRole(reader)
 globalRoles.assignRole(admin, PermissionEntry.user('admin'))
 members.each { member ->
     globalRoles.assignRole(reader, PermissionEntry.user(member))
-    def role = new Role("build-${member}", Pattern.compile("^" + Pattern.quote(member) + "$"), [Item.BUILD, Item.CANCEL] as Set, 'Own member job')
+    def role = new Role("build-${member}", Pattern.compile('^' + Pattern.quote(member) + '$'), [Item.BUILD, Item.CANCEL] as Set, 'Own member job')
     itemRoles.addRole(role)
     itemRoles.assignRole(role, PermissionEntry.user(member))
 }
