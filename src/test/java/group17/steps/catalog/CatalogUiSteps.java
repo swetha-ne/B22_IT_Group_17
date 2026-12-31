@@ -1,54 +1,34 @@
-package group17.steps;
+package group17.steps.catalog;
 
 import group17.api.CatalogApi;
-import group17.config.Settings;
-import group17.config.Browser;
+import group17.context.TestContext;
 import group17.pages.*;
 import io.cucumber.java.*;
 import io.cucumber.java.en.*;
 import java.util.*;
 import java.util.regex.Pattern;
-import org.openqa.selenium.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-public class UiSteps {
+public final class CatalogUiSteps {
     private static final Map<String,String> COLORS = Map.of("orange","#fd7e14", "green","#198754", "red","#dc3545");
-    private WebDriver driver;
+    private final TestContext context;
     private CatalogPage catalog;
     private DetailsPage details;
     private List<String> previousNames;
     private CatalogApi fixtureOperator;
     private boolean restoreCedar;
 
-    @Before("@ui")
-    public void startBrowser() {
-        driver = Browser.start();
-        catalog = new CatalogPage(driver);
-        details = new DetailsPage(driver);
+    public CatalogUiSteps(TestContext context) { this.context = context; }
+
+    @Before(value = "@ui and @catalog", order = 10)
+    public void preparePages() {
+        catalog = new CatalogPage(context.driver());
+        details = new DetailsPage(context.driver());
     }
 
-    @After("@ui")
-    public void finish(Scenario scenario) {
-        try {
-            if (driver != null && scenario.isFailed()) {
-                scenario.attach(((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES), "image/png", "Failure");
-            }
-        } finally {
-            try {
-                if (restoreCedar) fixtureOperator.setCedarStock(4);
-            } finally {
-                if (driver != null) driver.quit();
-            }
-        }
-    }
-
-    @Given("I browse as a {word}")
-    public void session(String role) {
-        if (role.equals("Client")) {
-            new LoginPage(driver).signIn(Settings.credential(role,"USERNAME"), Settings.credential(role,"PASSWORD"));
-        } else {
-            assertEquals("Guest", role);
-        }
+    @After(value = "@ui and @catalog", order = 10)
+    public void restoreFixture() {
+        if (restoreCedar) fixtureOperator.setCedarStock(4);
     }
 
     @When("I open {string}")

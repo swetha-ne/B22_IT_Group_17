@@ -1,8 +1,10 @@
 package group17.pages;
 
+import group17.base.BasePage;
+
 import org.openqa.selenium.WebDriver;
 
-public final class DetailsPage extends StorePage {
+public final class DetailsPage extends BasePage {
     public DetailsPage(WebDriver driver) { super(driver); }
 
     public String name() { return visible("#plant-name").getText(); }

@@ -1,8 +1,9 @@
 package group17.pages;
 
+import group17.base.BasePage;
 import org.openqa.selenium.WebDriver;
 
-public final class LoginPage extends StorePage {
+public final class LoginPage extends BasePage {
     public LoginPage(WebDriver driver) { super(driver); }
 
     public void signIn(String username, String password) {

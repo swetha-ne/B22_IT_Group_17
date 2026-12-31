@@ -1,4 +1,4 @@
-package group17.steps;
+package group17.steps.catalog;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -11,7 +11,7 @@ import java.util.stream.StreamSupport;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class ApiSteps {
+public final class CatalogApiSteps {
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final List<String> BY_ID = List.of("Mint", "Lime", "Kale", "Jade", "Iris",
             "Holly", "Grape", "Fig", "Elm", "Dill", "Cedar", "Basil", "Aster");

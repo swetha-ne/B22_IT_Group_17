@@ -1,4 +1,4 @@
-@224002L @ui
+@224002L @catalog @ui
 Feature: Browse the plant catalog and details
 
   @CATALOG-UI-001
@@ -8,7 +8,7 @@ Feature: Browse the plant catalog and details
     Then the path is "/client/plants"
     And the header shows Login and Register
 
-  @CATALOG-UI-002 @BUG-006
+  @CATALOG-UI-002 @BUG-006 @knownBug
   Scenario: CATALOG-UI-002 - Default cards
     Given I browse as a Guest
     When I open "/client/plants"
@@ -61,7 +61,7 @@ Feature: Browse the plant catalog and details
     Then the cards are "Kale,Elm,Holly,Basil"
     And their prices are "1.50,4.75,6.00,12.00"
 
-  @CATALOG-UI-008 @BUG-006
+  @CATALOG-UI-008 @BUG-006 @knownBug
   Scenario: CATALOG-UI-008 - Sold-out card
     Given I browse as a Guest
     When I open "/client/plants"

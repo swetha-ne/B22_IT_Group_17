@@ -1,4 +1,4 @@
-package group17.pages;
+package group17.base;
 
 import group17.config.Settings;
 import java.net.URI;
@@ -8,13 +8,13 @@ import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.*;
 import static org.openqa.selenium.support.ui.ExpectedConditions.*;
 
-abstract class StorePage {
+public abstract class BasePage {
     protected final WebDriver driver;
     protected final WebDriverWait wait;
 
-    StorePage(WebDriver driver) {
+    protected BasePage(WebDriver driver) {
         this.driver = driver;
-        this.wait = new WebDriverWait(driver, Duration.ofSeconds(12));
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(Long.parseLong(Settings.value("wait.seconds"))));
     }
 
     protected WebElement visible(String css) {

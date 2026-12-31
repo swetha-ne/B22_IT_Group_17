@@ -1,11 +1,13 @@
 package group17.pages;
 
+import group17.base.BasePage;
+
 import java.util.*;
 import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.Select;
 import static org.openqa.selenium.support.ui.ExpectedConditions.stalenessOf;
 
-public final class CatalogPage extends StorePage {
+public final class CatalogPage extends BasePage {
     public CatalogPage(WebDriver driver) { super(driver); }
 
     public void ready() {

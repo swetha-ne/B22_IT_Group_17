@@ -10,10 +10,10 @@ public final class Browser {
     private Browser() {}
 
     public static WebDriver start() {
-        List<String> arguments = Boolean.parseBoolean(System.getProperty("headless", "true"))
+        List<String> arguments = Boolean.parseBoolean(Settings.value("headless"))
                 ? List.of("--headless=new", "--window-size=1440,1000")
                 : List.of("--window-size=1440,1000");
-        return switch (System.getProperty("browser", "chrome")) {
+        return switch (Settings.value("browser")) {
             case "chrome" -> {
                 var options = new ChromeOptions().addArguments(arguments);
                 var builder = new ChromeDriverService.Builder();
