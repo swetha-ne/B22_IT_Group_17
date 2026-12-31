@@ -1,0 +1,74 @@
+services:
+  qa-db:
+    image: mysql:8.0
+    command: ["--innodb-buffer-pool-size=128M", "--max-connections=30"]
+    environment:
+      MYSQL_DATABASE: ${QA_SCHEMA:?}
+      MYSQL_USER: qa
+      MYSQL_PASSWORD: ${QA_DB_PASSWORD:?}
+      MYSQL_ROOT_PASSWORD: ${QA_DB_ROOT_PASSWORD:?}
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql -u \"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" -e 'SELECT 1' >/dev/null"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+    volumes:
+      - db:/var/lib/mysql
+  qa-app:
+    image: eclipse-temurin:21-jre-jammy
+    depends_on:
+      qa-db:
+        condition: service_healthy
+    command: ["java", "-Xmx384m", "-jar", "/course/app.jar", "--spring.config.additional-location=file:/course/application.yml"]
+    environment:
+      SERVER_PORT: 8080
+      SPRING_DATASOURCE_URL: jdbc:mysql://qa-db:3306/${QA_SCHEMA:?}?serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: qa
+      SPRING_DATASOURCE_PASSWORD: ${QA_DB_PASSWORD:?}
+      APP_JWT_SECRET: ${QA_JWT_SECRET:?}
+      APP_SEED_ADMIN_USERNAME: ${QA_ADMIN_USERNAME:?}
+      APP_SEED_ADMIN_PASSWORD: ${QA_ADMIN_PASSWORD:?}
+      APP_SEED_ADMIN_FULL_NAME: QA Admin
+      APP_SEED_ADMIN_EMAIL: qa-admin@example.test
+      APP_SEED_CLIENT_USERNAME: ${QA_CLIENT_USERNAME:?}
+      APP_SEED_CLIENT_PASSWORD: ${QA_CLIENT_PASSWORD:?}
+      APP_SEED_CLIENT_FULL_NAME: QA Client
+      APP_SEED_CLIENT_EMAIL: qa-client@example.test
+    volumes:
+      - type: bind
+        source: ${QA_APP_JAR:?}
+        target: /course/app.jar
+        read_only: true
+      - type: bind
+        source: ${QA_APP_CONFIG:?}
+        target: /course/application.yml
+        read_only: true
+  runner:
+    image: group17-test-runner:1
+    build:
+      context: .
+    shm_size: 1gb
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      QA_BASE_URL: http://qa-app:8080
+      QA_CHROME_BINARY: /usr/bin/chromium
+      QA_CHROME_NO_SANDBOX: "true"
+      QA_ADMIN_USERNAME: ${QA_ADMIN_USERNAME:?}
+      QA_ADMIN_PASSWORD: ${QA_ADMIN_PASSWORD:?}
+      QA_CLIENT_USERNAME: ${QA_CLIENT_USERNAME:?}
+      QA_CLIENT_PASSWORD: ${QA_CLIENT_PASSWORD:?}
+      CUCUMBER_FILTER_TAGS: ${QA_TAG:?}
+    volumes:
+      - type: bind
+        source: ${QA_CHECKOUT:?}
+        target: /checkout
+        read_only: true
+      - type: bind
+        source: ${QA_RESULTS:?}
+        target: /work/target
+      - maven:/home/qa/.m2/repository
+volumes:
+  db:
+  maven:
+    name: group17-maven-${QA_MEMBER:?}
