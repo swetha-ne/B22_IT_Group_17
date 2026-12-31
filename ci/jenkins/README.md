@@ -1,0 +1,56 @@
+# Group 17 Linux Jenkins lab
+
+The trusted pipeline is `ci/jenkins/Jenkinsfile`. Keep Jenkins controller executors at zero. The dedicated `qa-linux` agent has one executor, so member jobs and group builds share the same capacity. Member test code runs in the disposable Docker test environment.
+
+## Local pilot
+
+From the repository root, using the course JAR and configuration outside the repository:
+
+```powershell
+python ci/run_lab.py --member 224002L --checkout . --app-jar ../IS4600_Group_Assignment_2026_Task3/qa-training-app.jar --app-config ../IS4600_Group_Assignment_2026_Task3/application.yml --results ci-results/pilot-1
+python ci/validate_results.py --member 224002L --results ci-results/pilot-1 --manifest ci/profiles/224002L.json
+```
+
+The runner returns Maven's status. The second command returns 0 for a complete pass, 2 if only exact known defects were reproduced, or 1 for an invalid or unexpected result. Use a new results directory for each run. Use Allure 2 CLI to open the resulting report.
+
+```bash
+allure generate ci-results/pilot-1/allure-results --clean -o ci-results/pilot-1/report
+allure open ci-results/pilot-1/report
+```
+
+## AWS launch
+
+The deployment script uses the authenticated AWS CLI, a private staging bucket and an EC2 Systems Manager role. It launches a Singapore t3a.medium with a 30 GB gp3 disk, Standard CPU credits and a 48-hour termination timer. The security group has no inbound rules. Review the exact infrastructure branch and run the pilot before launching.
+
+```powershell
+aws sts get-caller-identity
+& ./ci/jenkins/deploy.ps1 -AppJar ../IS4600_Group_Assignment_2026_Task3/qa-training-app.jar -AppConfig ../IS4600_Group_Assignment_2026_Task3/application.yml -StateDirectory ../output/aws-lab-state -BudgetEmail YOUR_EMAIL
+```
+
+The state directory is outside Git. It contains deployment identifiers and a private copy of the course files used to bootstrap the lab. Treat it as private.
+
+After the instance registers with Systems Manager, open an administrator session and inspect `/var/log/cloud-init-output.log` and `systemctl status group17-agent`. Generated Jenkins credentials are stored on the host at `/opt/group17/secrets/accounts.json`, readable by the administrator. Distribute each individual credential privately. The agent secret is separate.
+
+For Jenkins access, install the AWS Session Manager plugin locally and run:
+
+```powershell
+aws ssm start-session --region ap-southeast-1 --target INSTANCE_ID --document-name AWS-StartPortForwardingSession --parameters 'portNumber=8080,localPortNumber=18080'
+```
+
+Open `http://127.0.0.1:18080` while the tunnel is active. Each member needs separately authorized SSM access or an administrator-configured private network path. The Jenkins login alone cannot establish an SSM tunnel.
+
+Test 224002L first. Run twice with a fresh database and review Allure evidence. Check `free -m`, `docker stats --no-stream`, `df -h` and CPU credits. If sustained swap or OOM prevents reliable execution, stop the instance, resize to t3a.large and restart it.
+
+## Enrolling the other modules
+
+Each member adds tagged Cucumber scenarios (including `@allure.label.owner:STUDENT_ID` at feature level), a fixture named `src/test/resources/data/MODULE/STUDENT_ID_LOWERCASE.sql`, and a manifest named `ci/profiles/STUDENT_ID.json` listing exact expected case IDs. Add known defect signatures only for documented defects. The profile branch names for members who have not created them yet are proposed names in the Jenkinsfile. The maintainer updates them to the actual reviewed branch names before enabling their builds.
+
+Individual jobs run the fixed member tag. Group17-dev and Group17-main run the integrated suites for their corresponding branches. Group17-reviewed-pr is a maintainer-only manual job that requires the reviewed merge SHA and PR number. The group build records missing fixtures or manifests as an incomplete coverage failure. Polling starts after a job has had an initial checkout.
+
+## Closing the lab
+
+Export the Jenkins Allure reports, raw results, JUnit XML, coverage files and relevant logs before the expiry. The cleanup command below terminates the lab and removes the dedicated staging bucket, security group, IAM role/profile and budget using the deployment record. Check the billing dashboard for remaining charges.
+
+```powershell
+& ./ci/jenkins/cleanup.ps1 -DeploymentState ../output/aws-lab-state/deployment.json -Confirm
+```
