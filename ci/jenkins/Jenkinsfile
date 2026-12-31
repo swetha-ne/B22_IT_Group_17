@@ -112,13 +112,20 @@ pipeline {
         always {
             script {
                 if (fileExists('ci-results')) {
-                    junit testResults: 'ci-results/*/surefire-reports/TEST-*.xml',
-                          allowEmptyResults: true, skipMarkingBuildUnstable: true
-                    def resultPaths = findFiles(glob: 'ci-results/*/allure-results/*-result.json')
-                        .collect { [path: it.path.substring(0, it.path.lastIndexOf('/'))] }.unique()
-                    if (!resultPaths.isEmpty()) {
-                        allure commandline: 'allure-2', includeProperties: false,
-                               reportBuildPolicy: 'ALWAYS', results: resultPaths
+                    if (sh(returnStatus: true, script: 'python3 infra/ci/cleanup_interrupted.py ci-results') != 0) {
+                        currentBuild.result = 'FAILURE'
+                    }
+                    catchError(buildResult: 'FAILURE') {
+                        junit testResults: 'ci-results/*/surefire-reports/TEST-*.xml',
+                              allowEmptyResults: true, skipMarkingBuildUnstable: true
+                    }
+                    catchError(buildResult: 'FAILURE') {
+                        def resultPaths = findFiles(glob: 'ci-results/*/allure-results/*-result.json')
+                            .collect { [path: it.path.substring(0, it.path.lastIndexOf('/'))] }.unique()
+                        if (!resultPaths.isEmpty()) {
+                            allure commandline: 'allure-2', includeProperties: false,
+                                   reportBuildPolicy: 'ALWAYS', results: resultPaths
+                        }
                     }
                 }
                 archiveArtifacts artifacts: 'coverage.txt,ci-results/*/cucumber.*,ci-results/*/run.json,ci-results/*/environment.log,ci-results/*/surefire-reports/**,ci-results/*/allure-results/**', allowEmptyArchive: true

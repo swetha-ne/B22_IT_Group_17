@@ -2,10 +2,12 @@
 
 import argparse
 import base64
+import hashlib
 import json
 import os
 from pathlib import Path
 import secrets
+import signal
 import subprocess
 import uuid
 
@@ -64,7 +66,23 @@ def run(args):
     fixture = checkout / "src/test/resources/data" / MEMBERS[args.member] / f"{member}.sql"
     if not fixture.is_file():
         raise ValueError(f"No fixture enrolled for {args.member}: {fixture}")
+    metadata = results / "run.json"
+    commit = subprocess.check_output(
+        ["git", "-c", f"safe.directory={checkout.as_posix()}", "-C",
+         str(checkout), "rev-parse", "HEAD"], text=True).strip()
+    with app.open("rb") as jar:
+        app_hash = hashlib.file_digest(jar, "sha256").hexdigest()
+    run_info = {
+        "member": args.member, "project": project, "mavenExit": None,
+        "cleanupExit": None, "databaseVolumeRemovalExit": None,
+        "testCommit": commit, "appSha256": app_hash,
+    }
+    metadata.write_text(json.dumps(run_info, indent=2), encoding="utf-8")
     status = 1
+    def stop_run(_signum, _frame):
+        raise InterruptedError("Test run interrupted")
+
+    signal.signal(signal.SIGTERM, stop_run)
     try:
         subprocess.run(["docker", "volume", "create", f"group17-maven-{member}"],
                        check=True, stdout=subprocess.DEVNULL)
@@ -93,10 +111,9 @@ def run(args):
         volume = subprocess.run(["docker", "volume", "rm", f"{project}_db"],
                                 check=False, stdout=subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL).returncode
-        (results / "run.json").write_text(json.dumps({
-            "member": args.member, "project": project, "mavenExit": status,
-            "cleanupExit": cleanup, "databaseVolumeRemovalExit": volume,
-        }, indent=2), encoding="utf-8")
+        run_info.update(mavenExit=status, cleanupExit=cleanup,
+                        databaseVolumeRemovalExit=volume)
+        metadata.write_text(json.dumps(run_info, indent=2), encoding="utf-8")
         if cleanup:
             raise RuntimeError("Compose cleanup failed")
     return status
