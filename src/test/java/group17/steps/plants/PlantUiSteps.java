@@ -1,10 +1,8 @@
 package group17.steps.plants;
 
-import group17.config.Settings;
 import group17.context.TestContext;
 import group17.pages.plants.AdminPlantFormPage;
 import group17.pages.plants.AdminPlantListPage;
-import group17.pages.plants.AdminPlantLoginPage;
 import group17.pages.plants.PlantCatalogGuestPage;
 import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.And;
@@ -129,14 +127,6 @@ public final class PlantUiSteps {
             return;
         }
         mainCategoryWithTwoSubCategoriesExists();
-    }
-
-    @And("the Admin is logged in for plant UI tests")
-    public void adminIsLoggedInForPlantUi() {
-        new AdminPlantLoginPage(context.driver()).signIn(
-                Settings.credential("Admin", "USERNAME"),
-                Settings.credential("Admin", "PASSWORD")
-        );
     }
 
     @When("the Admin opens the Admin Plant List page")
