@@ -45,6 +45,16 @@ Test 224002L first. Run twice with a fresh database and review Allure evidence. 
 
 Each member adds tagged Cucumber scenarios (including `@allure.label.owner:STUDENT_ID` at feature level), a fixture named `src/test/resources/data/MODULE/STUDENT_ID_LOWERCASE.sql`, and a manifest named `ci/profiles/STUDENT_ID.json` listing exact expected case IDs. Add known defect signatures only for documented defects. The profile branch names for members who have not created them yet are proposed names in the Jenkinsfile. The maintainer updates them to the actual reviewed branch names before enabling their builds.
 
+The fixture runs in a newly created schema called `qa_g17_student_id_lowercase`. Prefer SQL without a hard-coded `USE` statement. Cases must carry the student ID, their unique case ID, and either `@api` or `@ui`. Additional task-specific tags may be required through the manifest's optional `requiredTags` map. For example:
+
+```json
+{
+  "caseIds": ["@PLANT-API-001", "@PLANT-UI-001"],
+  "requiredTags": {"@PLANT-API-001": ["@api"], "@PLANT-UI-001": ["@ui"]},
+  "knownFailures": {}
+}
+```
+
 Individual jobs run the fixed member tag. Group17-dev and Group17-main run the integrated suites for their corresponding branches. Group17-reviewed-pr is a maintainer-only manual job that requires the reviewed merge SHA and PR number. The group build records missing fixtures or manifests as an incomplete coverage failure. Polling starts after a job has had an initial checkout.
 
 ## Closing the lab
