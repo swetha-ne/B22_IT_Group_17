@@ -38,15 +38,16 @@ def validate(results, member, manifest_path):
         tags = {tag["name"] for tag in case.get("tags", [])}
         if f"@{member}" not in tags or not case.get("steps"):
             raise ValueError(f"Incorrect member tag or empty scenario: {case['name']}")
+        if len(tags & {"@api", "@ui"}) != 1:
+            raise ValueError(f"Scenario must declare exactly one test layer: {case['name']}")
         ids = [tag for tag in tags if tag in expected]
         if expected:
             if len(ids) != 1 or ids[0] in seen:
                 raise ValueError(f"Missing, unexpected or duplicate case ID: {case['name']}")
             seen.add(ids[0])
-            layer = "@ui" if "-UI-" in ids[0] else "@api"
-            task = "@task3" if ids[0].startswith("@REG-") else "@task1"
-            if not {layer, task}.issubset(tags):
-                raise ValueError(f"Missing required layer or task tag: {ids[0]}")
+            required_tags = manifest.get("requiredTags", {}).get(ids[0], [])
+            if not set(required_tags).issubset(tags):
+                raise ValueError(f"Missing manifest-required tags: {ids[0]}")
         for hook in case.get("before", []) + case.get("after", []):
             if hook.get("result", {}).get("status") != "passed":
                 raise ValueError(f"Hook failed: {case['name']}")
