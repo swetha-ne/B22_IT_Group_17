@@ -1,6 +1,6 @@
 package group17.steps.plants;
 
-import group17.api.PlantApiClient;
+import group17.api.plants.PlantApiClient;
 import io.restassured.response.Response;
 
 import java.util.ArrayList;

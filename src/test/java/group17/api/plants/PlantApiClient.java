@@ -1,4 +1,4 @@
-package group17.api;
+package group17.api.plants;
 
 import group17.base.BaseApiClient;
 import io.restassured.http.ContentType;
