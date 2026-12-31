@@ -14,7 +14,7 @@ pipeline {
         stage('Checkout orchestration') {
             steps {
                 deleteDir()
-                dir('infra') { checkout scm }
+                dir('infra') { checkout(scm: scm, poll: false, changelog: false) }
             }
         }
         stage('Select reviewed tests') {
@@ -51,11 +51,14 @@ pipeline {
                     } else {
                         error("Unknown job: ${job}")
                     }
+                    def branchName = ref.startsWith('refs/heads/') ? ref.substring('refs/heads/'.length()) : null
+                    def destination = branchName ? "refs/remotes/origin/${branchName}" : "refs/remotes/origin/reviewed-pr-${params.PR_NUMBER}"
+                    def branchSpec = branchName ? "*/${branchName}" : destination
                     dir('tests') {
                         checkout([$class: 'GitSCM',
-                            branches: [[name: 'refs/remotes/origin/selected']],
+                            branches: [[name: branchSpec]],
                             userRemoteConfigs: [[url: env.QA_REPOSITORY,
-                                refspec: "+${ref}:refs/remotes/origin/selected"]],
+                                refspec: "+${ref}:${destination}"]],
                             extensions: [[$class: 'CloneOption', honorRefspec: true, shallow: true, depth: 1]]])
                     }
                     env.TEST_COMMIT = sh(returnStdout: true, script: 'git -C tests rev-parse HEAD').trim()
