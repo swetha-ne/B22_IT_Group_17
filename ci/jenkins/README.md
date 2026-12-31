@@ -1,6 +1,6 @@
 # Group 17 Linux Jenkins lab
 
-The trusted pipeline is `ci/jenkins/Jenkinsfile`. Keep Jenkins controller executors at zero. The dedicated `qa-linux` agent has one executor, so member jobs and group builds share the same capacity. Member test code runs in the disposable Docker test environment.
+The trusted pipeline is `ci/jenkins/Jenkinsfile`. The AWS bootstrap pins this pipeline to the reviewed infrastructure commit. An administrator updates the pinned commit after reviewing future pipeline changes. Keep Jenkins controller executors at zero. The dedicated `qa-linux` agent has one executor, so member jobs and group builds share the same capacity. Member test code runs in the disposable Docker test environment.
 
 ## Local pilot
 
