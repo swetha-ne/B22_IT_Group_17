@@ -1,4 +1,4 @@
-@224002L @catalog @task3
+@224002L @catalog @task3 @allure.label.owner:224002L
 Feature: Recheck defects reported by 224002L in the final Task 3 report
 
   @ui @BUG-007 @REG-UI-001

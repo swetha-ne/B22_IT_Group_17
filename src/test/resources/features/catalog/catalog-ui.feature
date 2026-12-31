@@ -1,4 +1,4 @@
-@224002L @task1 @catalog @ui
+@224002L @task1 @catalog @ui @allure.label.owner:224002L
 Feature: Browse the plant catalog and details
 
   @CATALOG-UI-001

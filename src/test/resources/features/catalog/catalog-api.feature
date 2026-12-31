@@ -1,4 +1,4 @@
-@224002L @task1 @catalog @api
+@224002L @task1 @catalog @api @allure.label.owner:224002L
 Feature: Plant catalog, details and category API
 
   Scenario Outline: <id> - <role> lists plants with <query>
