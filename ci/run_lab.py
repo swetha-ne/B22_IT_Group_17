@@ -66,6 +66,8 @@ def run(args):
         raise ValueError(f"No fixture enrolled for {args.member}: {fixture}")
     status = 1
     try:
+        subprocess.run(["docker", "volume", "create", f"group17-maven-{member}"],
+                       check=True, stdout=subprocess.DEVNULL)
         compose("build", "runner")
         compose("up", "-d", "--wait", "--wait-timeout", "180", "qa-db", "qa-app")
         compose("run", "--rm", "--no-deps", "runner", "/usr/local/bin/g17-wait-health")

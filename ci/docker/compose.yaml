@@ -72,3 +72,4 @@ volumes:
   db:
   maven:
     name: group17-maven-${QA_MEMBER:?}
+    external: true
