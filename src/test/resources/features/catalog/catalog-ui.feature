@@ -1,4 +1,4 @@
-@224002L @catalog @ui
+@224002L @task1 @catalog @ui
 Feature: Browse the plant catalog and details
 
   @CATALOG-UI-001
@@ -8,7 +8,7 @@ Feature: Browse the plant catalog and details
     Then the path is "/client/plants"
     And the header shows Login and Register
 
-  @CATALOG-UI-002 @BUG-006 @knownBug
+  @CATALOG-UI-002 @BUG-007 @knownBug
   Scenario: CATALOG-UI-002 - Default cards
     Given I browse as a Guest
     When I open "/client/plants"
@@ -61,12 +61,12 @@ Feature: Browse the plant catalog and details
     Then the cards are "Kale,Elm,Holly,Basil"
     And their prices are "1.50,4.75,6.00,12.00"
 
-  @CATALOG-UI-008 @BUG-006 @knownBug
+  @CATALOG-UI-008 @BUG-007 @knownBug
   Scenario: CATALOG-UI-008 - Sold-out card
     Given I browse as a Guest
     When I open "/client/plants"
-    Then the "Aster" card shows "Out of Stock" in red with Buy disabled
-    And the exact quantity is hidden on the "Aster" card
+    Then the exact quantity is hidden on the "Aster" card
+    And the "Aster" card shows "Out of Stock" in red with Buy disabled
 
   @DETAILS-UI-001
   Scenario: DETAILS-UI-001 - One unit left

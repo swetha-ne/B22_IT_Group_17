@@ -125,4 +125,26 @@ public final class CatalogApiSteps {
         fields(data.get(1), Map.of("id",4, "name","Vines", "parentId",2, "parentName","Indoor"));
         fields(data.get(2), Map.of("id",3, "name","Herbs", "parentId",1, "parentName","Outdoor"));
     }
+
+    @Then("the public catalog returns an empty successful page")
+    public void emptyPage() throws IOException {
+        JsonNode body = JSON.readTree(response.asByteArray());
+        String observed = "HTTP " + response.statusCode() + ", success=" + body.get("success")
+                + ", message=" + body.path("message").asText();
+        assertEquals(200, response.statusCode(), observed);
+        assertEquals(JSON.valueToTree(true), body.get("success"));
+        JsonNode items = body.required("data").required("content");
+        assertTrue(items.isArray() && items.isEmpty(), "Expected an empty content array");
+    }
+
+    @When("the client submits a zero quantity for Cedar")
+    public void zeroQuantity() { response = api.submitZeroQuantity(); }
+
+    @Then("the API rejects the quantity with {string}")
+    public void invalidQuantity(String expected) throws IOException {
+        JsonNode body = JSON.readTree(response.asByteArray());
+        assertEquals(400, response.statusCode());
+        assertEquals(JSON.valueToTree(false), body.get("success"));
+        assertEquals(expected, body.path("errors").path("quantity").asText(), body.toString());
+    }
 }

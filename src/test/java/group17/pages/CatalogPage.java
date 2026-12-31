@@ -77,4 +77,18 @@ public final class CatalogPage extends BasePage {
 
     public void openPlant(String name) { card(name).findElement(By.linkText(name)).click(); }
     public void refresh() { driver.navigate().refresh(); ready(); }
+
+    public String pageResult() {
+        visible("#list-summary:not(:empty), #page-alert .alert-danger");
+        var errors = driver.findElements(By.cssSelector("#page-alert .alert-danger"));
+        if (!errors.isEmpty()) {
+            return errors.get(0).getText() + " | " + visible("#plant-grid").getText();
+        }
+        var active = visible("#pagination [aria-current=page]").getText();
+        var query = java.net.URI.create(driver.getCurrentUrl()).getQuery();
+        var page = Arrays.stream(query == null ? new String[0] : query.split("&"))
+                .filter(term -> term.startsWith("page=")).findFirst().orElse("page=1");
+        return page + " | active=" + active + " | " + visible("#list-summary").getText()
+                + " | " + String.join(",", names());
+    }
 }

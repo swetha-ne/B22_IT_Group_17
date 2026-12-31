@@ -142,4 +142,23 @@ public final class CatalogUiSteps {
 
     @When("I refresh the catalog")
     public void refresh() { catalog.refresh(); }
+
+    @Then("the catalog resolves to page {int} with {string} and {string}")
+    public void pageResult(int page, String summary, String names) {
+        assertEquals("page=" + page + " | active=" + page + " | " + summary + " | " + names,
+                catalog.pageResult());
+    }
+
+    @When("I enter zero on Cedar's Buy form and confirm")
+    public void confirmZero() {
+        var form = new CatalogBuyPage(context.driver());
+        form.open("/client/plants/11/buy");
+        assertEquals("Cedar", form.plantName());
+        form.confirmZero();
+    }
+
+    @Then("the Buy form quantity error is {string}")
+    public void quantityError(String message) {
+        assertEquals(message, new CatalogBuyPage(context.driver()).error());
+    }
 }

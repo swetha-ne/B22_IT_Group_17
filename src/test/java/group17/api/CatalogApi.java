@@ -16,4 +16,9 @@ public final class CatalogApi extends BaseApiClient {
                 "name", "Cedar", "categoryId", 4, "price", 3.25, "quantity", quantity))
                 .put("/api/admin/plants/11").then().statusCode(200);
     }
+
+    public Response submitZeroQuantity() {
+        return request().contentType("application/json")
+                .body(Map.of("plantId", 11, "quantity", 0)).post("/api/client/purchases");
+    }
 }

@@ -1,4 +1,4 @@
-@224002L @catalog @api
+@224002L @task1 @catalog @api
 Feature: Plant catalog, details and category API
 
   Scenario Outline: <id> - <role> lists plants with <query>
