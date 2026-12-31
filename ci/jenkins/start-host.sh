@@ -29,12 +29,14 @@ fi
 
 docker build -t group17-jenkins:1 -f ci/jenkins/controller.Dockerfile ci/jenkins
 if ! docker container inspect group17-jenkins >/dev/null 2>&1; then
+    infra_sha=$(cat /opt/group17/infra-ref.txt)
+    [[ "$infra_sha" =~ ^[0-9a-f]{40}$ ]]
     docker run -d --name group17-jenkins --restart unless-stopped \
       -p 127.0.0.1:8080:8080 \
       -v group17-jenkins-home:/var/jenkins_home \
       -v /opt/group17/secrets/accounts.json:/run/group17/accounts.json:ro \
       -v /opt/group17/agent-connect:/run/group17-agent \
-      -e GROUP17_INFRA_REF='*/feature/jenkins-infra' \
+      -e GROUP17_INFRA_REF="$infra_sha" \
       group17-jenkins:1
 fi
 

@@ -73,7 +73,7 @@ jobs.each { name ->
         def scm = new GitSCM([new UserRemoteConfig(repo, null, null, null)],
                              [new BranchSpec(infraRef)], null, null, [])
         def definition = new CpsScmFlowDefinition(scm, 'ci/jenkins/Jenkinsfile')
-        definition.setLightweight(true)
+        definition.setLightweight(!infraRef.matches('[0-9a-f]{40}'))
         job.setDefinition(definition)
         if (name == 'Group17-reviewed-pr') {
             job.addProperty(new ParametersDefinitionProperty([

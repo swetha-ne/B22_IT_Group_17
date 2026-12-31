@@ -66,8 +66,13 @@ New-Item -ItemType Directory -Path (Join-Path $stage 'course'),(Join-Path $stage
 Copy-Item -LiteralPath (Resolve-Path -LiteralPath $AppJar) -Destination (Join-Path $stage 'course/qa-training-app.jar')
 Copy-Item -LiteralPath (Resolve-Path -LiteralPath $AppConfig) -Destination (Join-Path $stage 'course/application.yml')
 Copy-Item -LiteralPath $PSScriptRoot -Destination (Join-Path $stage 'ci/jenkins') -Recurse
+$repoPath = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
+$gitPath = $repoPath.Replace('\','/')
+$infraSha = (& git -c "safe.directory=$gitPath" -C $repoPath rev-parse HEAD).Trim()
+if ($LASTEXITCODE -ne 0 -or $infraSha -notmatch '^[0-9a-f]{40}$') { throw 'Cannot identify the reviewed infrastructure commit' }
+[IO.File]::WriteAllText((Join-Path $stage 'infra-ref.txt'), $infraSha)
 $package = Join-Path $statePath 'package.tgz'
-& tar -czf $package -C $stage course ci
+& tar -czf $package -C $stage course ci infra-ref.txt
 if ($LASTEXITCODE -ne 0) { throw 'Package creation failed' }
 $hash = (Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash.ToLowerInvariant()
 Invoke-Group17Aws s3api create-bucket --bucket $bucket --create-bucket-configuration "LocationConstraint=$Region" | Out-Null
