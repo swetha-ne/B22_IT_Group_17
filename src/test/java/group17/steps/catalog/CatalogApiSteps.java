@@ -2,7 +2,7 @@ package group17.steps.catalog;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import group17.api.CatalogApi;
+import group17.api.catalog.CatalogApi;
 import io.cucumber.java.en.*;
 import io.restassured.response.Response;
 import java.io.IOException;

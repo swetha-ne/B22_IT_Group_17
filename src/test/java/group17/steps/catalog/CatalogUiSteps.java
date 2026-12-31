@@ -1,8 +1,8 @@
 package group17.steps.catalog;
 
-import group17.api.CatalogApi;
+import group17.api.catalog.CatalogApi;
 import group17.context.TestContext;
-import group17.pages.*;
+import group17.pages.catalog.*;
 import io.cucumber.java.*;
 import io.cucumber.java.en.*;
 import java.util.*;

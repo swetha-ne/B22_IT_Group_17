@@ -1,4 +1,4 @@
-package group17.pages;
+package group17.pages.catalog;
 
 import group17.base.BasePage;
 

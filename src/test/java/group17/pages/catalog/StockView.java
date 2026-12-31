@@ -1,4 +1,4 @@
-package group17.pages;
+package group17.pages.catalog;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
