@@ -10,3 +10,5 @@ qa-training-app.jar
 .vscode/
 .env.*
 *.local.properties
+__pycache__/
+ci-results/

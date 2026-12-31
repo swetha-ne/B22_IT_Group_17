@@ -8,6 +8,7 @@
     <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <cucumber.version>7.22.2</cucumber.version>
+    <allure.version>2.29.1</allure.version>
   </properties>
   <dependencies>
     <dependency>
@@ -33,6 +34,9 @@
     </dependency>
     <dependency>
       <groupId>org.seleniumhq.selenium</groupId><artifactId>selenium-java</artifactId><version>4.32.0</version><scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.qameta.allure</groupId><artifactId>allure-cucumber7-jvm</artifactId><version>${allure.version}</version><scope>test</scope>
     </dependency>
   </dependencies>
   <build>

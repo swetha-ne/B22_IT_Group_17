@@ -68,11 +68,7 @@ def run(args):
     try:
         compose("build", "runner")
         compose("up", "-d", "--wait", "--wait-timeout", "180", "qa-db", "qa-app")
-        compose("run", "--rm", "--no-deps", "runner", "sh", "-ec",
-                'for i in $(seq 1 90); do '
-                'if curl -fsS http://qa-app:8080/api/health | '
-                'jq -e ".data.status == \"UP\" and .data.database == \"UP\"" >/dev/null; then exit 0; fi; '
-                'sleep 2; done; exit 1')
+        compose("run", "--rm", "--no-deps", "runner", "/usr/local/bin/g17-wait-health")
         mysql = ("exec", "-T", "qa-db", "sh", "-c",
                  'export MYSQL_PWD="$MYSQL_PASSWORD"; exec mysql -u "$MYSQL_USER" "$MYSQL_DATABASE"')
         compose(*mysql, input=fixture.read_bytes())
