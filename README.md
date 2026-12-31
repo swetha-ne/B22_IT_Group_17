@@ -16,18 +16,51 @@ Use JDK 21 and Maven 3.9+. The last command verifies the empty framework without
 
 ## Add your module
 
-Choose one folder name across all three locations. The modules are categories, catalog, plants, sales, users and purchases. Use purchases for dashboard tests too.
+Choose one folder name across all five module locations. The modules are `categories`, `catalog`, `plants`, `sales`, `users` and `purchases`. Use `purchases` for dashboard tests too.
 
 | Location | What belongs here |
 | --- | --- |
-| src/test/resources/features/MODULE/ | Gherkin files such as sales-api.feature and sales-ui.feature |
-| src/test/java/group17/steps/MODULE/ | Module-specific step definitions and assertions, e.g. SalesUiSteps.java |
+| src/test/resources/features/MODULE/ | Gherkin files such as `plants-api.feature` and `plants-ui.feature` |
+| src/test/java/group17/steps/MODULE/ | Module-specific step definitions, scenario state, and cleanup hooks (e.g. `PlantUiSteps.java`, `PlantHooks.java`) |
 | src/test/resources/data/MODULE/ | Test data and fixture setup notes. Keep real credentials out of Git. |
-| src/test/java/group17/pages/ | Selenium page objects extending BasePage, including locators, waits and actions |
-| src/test/java/group17/api/ | REST Assured clients extending BaseApiClient. Call super(role) and use request(). |
+| src/test/java/group17/pages/MODULE/ | Module-specific Selenium page objects extending `BasePage`, including locators, waits and actions (`LoginPage.java` remains shared in `group17/pages/`) |
+| src/test/java/group17/api/MODULE/ | Module-specific REST Assured clients extending `BaseApiClient` (`AuthApi.java` remains shared in `group17/api/`) |
 | src/test/java/group17/steps/common/ | Reusable login steps and browser hooks |
-| src/test/java/group17/context/ | TestContext shared by constructor injection within one scenario |
-| src/test/java/group17/utils/ | Failure screenshots and TestDataUtils.read("sales/input.json") |
+| src/test/java/group17/context/ | `TestContext` shared by constructor injection within one scenario |
+| src/test/java/group17/utils/ | Failure screenshots and `TestDataUtils.read("sales/input.json")` |
+
+### Project Folder Structure
+
+```text
+src/test/
+├── java/group17/
+│   ├── RunCucumberTest.java
+│   ├── api/
+│   │   ├── AuthApi.java
+│   │   └── {catalog, categories, plants, purchases, sales, users}/
+│   ├── base/
+│   │   ├── BaseApiClient.java
+│   │   └── BasePage.java
+│   ├── config/
+│   │   ├── Browser.java
+│   │   └── Settings.java
+│   ├── context/
+│   │   └── TestContext.java
+│   ├── pages/
+│   │   ├── LoginPage.java
+│   │   └── {catalog, categories, plants, purchases, sales, users}/
+│   ├── steps/
+│   │   ├── common/ (Hooks.java, LoginSteps.java)
+│   │   └── {catalog, categories, plants, purchases, sales, users}/
+│   └── utils/
+│       ├── ScreenshotUtils.java
+│       └── TestDataUtils.java
+└── resources/
+    ├── config.properties
+    ├── junit-platform.properties
+    ├── data/{catalog, categories, plants, purchases, sales, users}/
+    └── features/{catalog, categories, plants, purchases, sales, users}/
+```
 
 1. Tag each feature with your student ID, module and either @api or @ui. Give each scenario its original case ID tag. Add @smoke or a bug ID where appropriate. Keep checks for the expected behaviour active.
 2. Use package group17.steps.MODULE with your lower-case module name. Cucumber scans all packages under group17.steps. Search existing expressions before adding a step. Tags do not isolate matching expressions.
