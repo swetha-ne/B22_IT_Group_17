@@ -2,10 +2,10 @@ package group17.steps.plants;
 
 import group17.config.Settings;
 import group17.context.TestContext;
-import group17.pages.AdminPlantFormPage;
-import group17.pages.AdminPlantListPage;
-import group17.pages.AdminPlantLoginPage;
-import group17.pages.PlantCatalogGuestPage;
+import group17.pages.plants.AdminPlantFormPage;
+import group17.pages.plants.AdminPlantListPage;
+import group17.pages.plants.AdminPlantLoginPage;
+import group17.pages.plants.PlantCatalogGuestPage;
 import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
