@@ -87,7 +87,7 @@ Write-Group17Json $blockPath @(@{DeviceName=$rootDevice; Ebs=@{VolumeSize=30; Vo
 $tags = @(@{Key='Name';Value=$id},@{Key='Project';Value=$id},@{Key='Expires';Value=$expiry})
 Write-Group17Json $tagsPath @(@{ResourceType='instance';Tags=$tags},@{ResourceType='volume';Tags=$tags})
 Start-Sleep -Seconds 15
-$instance = (Invoke-Group17Aws ec2 run-instances --image-id $ami --instance-type t3a.medium --count 1 --network-interfaces "DeviceIndex=0,SubnetId=$subnet,Groups=$sg,AssociatePublicIpAddress=true,DeleteOnTermination=true" --iam-instance-profile "Name=$id" --credit-specification CpuCredits=standard --metadata-options HttpTokens=required,HttpPutResponseHopLimit=1,HttpEndpoint=enabled --block-device-mappings "file://$blockPath" --tag-specifications "file://$tagsPath" --instance-initiated-shutdown-behavior terminate --user-data "file://$userData" --client-token $id --query 'Instances[0].InstanceId' --output text).Trim()
+$instance = (Invoke-Group17Aws ec2 run-instances --image-id $ami --instance-type t3a.medium --count 1 --network-interfaces "DeviceIndex=0,SubnetId=$subnet,Groups=$sg,AssociatePublicIpAddress=true,DeleteOnTermination=true" --iam-instance-profile "Name=$id" --credit-specification CpuCredits=standard --metadata-options 'HttpTokens=required,HttpPutResponseHopLimit=1,HttpEndpoint=enabled' --block-device-mappings "file://$blockPath" --tag-specifications "file://$tagsPath" --instance-initiated-shutdown-behavior terminate --user-data "file://$userData" --client-token $id --query 'Instances[0].InstanceId' --output text).Trim()
 $state.instance = $instance
 Write-Group17Json $stateFile $state
 Write-Host "Instance $instance launched. Wait for SSM and cloud-init, then verify Jenkins."
