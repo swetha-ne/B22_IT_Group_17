@@ -1,0 +1,75 @@
+@224168A @sales @api
+Feature: Sales Management API
+  The Admin sells plants and deletes sales through the API, and the stock always follows (SRS 6.5).
+
+  Background:
+    Given the Admin is logged in to the Sales API
+
+  @TC-SALES-API-01 @smoke
+  Scenario: Selling a plant reduces its stock
+    Given a plant priced 12.50 with 10 in stock
+    When the Admin sells 3 of the plant
+    Then the sale is accepted with a total price of 37.50
+    And the plant has 7 left in stock
+
+  Scenario Outline: A sale is refused when the quantity is <reason>
+    Given a plant priced <price> with <stock> in stock
+    When the Admin sells <quantity> of the plant
+    Then the request is refused with status 400 and message "Validation failed"
+    And the "quantity" field error is "<error>"
+    And the plant has <stock> left in stock
+    And no sale is recorded for the plant
+
+    @TC-SALES-API-02
+    Examples:
+      | reason               | price | stock | quantity | error                           |
+      | more than the stock  | 8.00  | 3     | 4        | Only 3 items available in stock |
+
+    @TC-SALES-API-05
+    Examples:
+      | reason | price | stock | quantity | error                           |
+      | zero   | 12.50 | 10    | 0        | Quantity must be greater than 0 |
+
+  @TC-SALES-API-03
+  Scenario: A plant that is out of stock cannot be sold
+    Given a plant priced 5.00 with 0 in stock
+    When the Admin sells 1 of the plant
+    Then the request is refused with status 409 and message "This plant is out of stock"
+    And the plant has 0 left in stock
+
+  @TC-SALES-API-04
+  Scenario: Selling the whole stock takes the plant off the in-stock list
+    Given a plant priced 8.00 with 3 in stock
+    When the Admin sells 3 of the plant
+    Then the sale is accepted with a total price of 24.00
+    And the plant has 0 left in stock
+    And the plant is not on the in-stock list
+
+  @TC-SALES-API-05
+  Scenario: A sale without a plant and quantity is refused
+    When the Admin sells without giving a plant or a quantity
+    Then the request is refused with status 400 and message "Validation failed"
+    And the "plantId" field error is "Plant is required"
+    And the "quantity" field error is "Quantity is required"
+
+  @TC-SALES-API-06
+  Scenario: A plant that does not exist cannot be sold
+    Given a plant that does not exist
+    When the Admin sells 1 of the plant
+    Then the request is refused with status 400 and message "Validation failed"
+    And the "plantId" field error is "Plant not found"
+
+  @TC-SALES-API-06
+  Scenario: A sale that does not exist cannot be deleted
+    Given a sale that does not exist
+    When the Admin deletes the sale
+    Then the request is refused with status 404 and message "Sale not found"
+
+  @TC-SALES-API-07 @smoke
+  Scenario: Deleting a sale returns its quantity to stock
+    Given a plant priced 12.50 with 10 in stock
+    And the Admin sells 4 of the plant
+    When the Admin deletes the sale
+    Then the sale is deleted
+    And the plant has 10 left in stock
+    And no sale is recorded for the plant
