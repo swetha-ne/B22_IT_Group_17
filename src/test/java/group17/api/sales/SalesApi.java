@@ -41,6 +41,21 @@ public final class SalesApi extends BaseApiClient {
         return response.jsonPath().getList("data.content.findAll { it.plantId == " + plantId + " }.id", Long.class);
     }
 
+    /** Number of purchases by one client, over all pages of the list. */
+    public int countSalesTo(String client) {
+        int count = 0;
+        boolean last = false;
+        for (int page = 1; !last; page++) {
+            Response response = list(Map.of("customerType", "CLIENT", "size", 100, "page", page));
+            if (response.statusCode() != 200) {
+                throw new IllegalStateException("Could not list sales: " + response.asString());
+            }
+            count += response.jsonPath().getList("data.content.findAll { it.customer == '" + client + "' }").size();
+            last = response.jsonPath().getBoolean("data.last");
+        }
+        return count;
+    }
+
     private Response create(String body) {
         return request().contentType("application/json").body(body).post(SALES);
     }

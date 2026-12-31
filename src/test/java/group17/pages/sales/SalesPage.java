@@ -21,6 +21,9 @@ public final class SalesPage extends BasePage {
     private static final String SOLD_FROM = "[data-testid=sale-sold-from]";
     private static final String SOLD_TO = "[data-testid=sale-sold-to]";
     private static final String SOLD_TO_ERROR = "[data-testid=sale-sold-to-error]";
+    private static final String SELL_PLANT = "[data-testid=sell-plant]";
+    private static final String MESSAGE = "[data-testid=page-alert] .alert-text";
+    private static final String DIALOG = "[data-testid=confirm-dialog]";
 
     /** One sale, as the page shows it. */
     public record Row(long id, String plant, String quantity, String total, String soldDate, String customer, boolean canDelete) {}
@@ -64,6 +67,28 @@ public final class SalesPage extends BasePage {
         reload(() -> visible("[data-testid=pagination] button[aria-label='Page " + page + "']").click());
     }
 
+    public void clickSellPlant() { visible(SELL_PLANT).click(); }
+
+    /** Opens the confirmation dialog and returns its question. */
+    public String clickDelete(long saleId) {
+        visible("#sales-body tr[data-id='" + saleId + "'] .btn-delete").click();
+        WebElement dialog = visible(DIALOG);
+        // The dialog ignores its buttons until it is fully open. Then it takes the focus.
+        wait.until(d -> d.switchTo().activeElement().equals(dialog));
+        return visible("[data-testid=confirm-message]").getText();
+    }
+
+    public void cancelDelete() {
+        visible("[data-testid=confirm-cancel]").click();
+        wait.until(invisibilityOfElementLocated(By.cssSelector(DIALOG)));
+    }
+
+    public void confirmDelete() { reload(() -> visible("[data-testid=confirm-ok]").click()); }
+
+    public String message() { return visible(MESSAGE).getText(); }
+
+    public boolean hasMessage() { return !driver.findElements(By.cssSelector(MESSAGE)).isEmpty(); }
+
     public List<String> columns() { return texts("#sales-table thead th"); }
 
     public List<Row> rows() {
@@ -79,7 +104,7 @@ public final class SalesPage extends BasePage {
 
     public String soldToError() { return visible(SOLD_TO_ERROR).getText(); }
 
-    public String sellButton() { return visible("[data-testid=sell-plant]").getText(); }
+    public String sellButton() { return visible(SELL_PLANT).getText(); }
 
     public List<String> highlightedMenuItems() { return texts("#admin-menu .nav-link.active"); }
 
