@@ -47,6 +47,9 @@ services:
     image: group17-test-runner:1
     build:
       context: .
+      args:
+        QA_UID: ${QA_UID:-1000}
+        QA_GID: ${QA_GID:-1000}
     shm_size: 1gb
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]

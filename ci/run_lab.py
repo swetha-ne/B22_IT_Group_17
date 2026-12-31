@@ -37,8 +37,11 @@ def run(args):
     config = absolute_file(args.app_config)
     results = Path(args.results).resolve()
     results.mkdir(parents=True, exist_ok=False)
-    if os.name != "nt":
-        # The isolated container runs as UID 1000 and only writes this directory.
+    linux_user = os.name != "nt" and os.getuid() != 0
+    if linux_user:
+        # Match the host agent's UID so Allure files stay writable by that agent.
+        results.chmod(0o700)
+    elif os.name != "nt":
         results.chmod(0o777)
     member = args.member.lower()
     project = f"g17-{member}-{uuid.uuid4().hex[:10]}"
@@ -58,6 +61,8 @@ def run(args):
         "QA_CHECKOUT": str(checkout),
         "QA_RESULTS": str(results),
         "QA_MEMBER": member,
+        "QA_UID": str(os.getuid() if linux_user else 1000),
+        "QA_GID": str(os.getgid() if linux_user else 1000),
     })
     prefix = ["docker", "compose", "-f", str(COMPOSE_FILE), "-p", project]
 
