@@ -17,7 +17,7 @@ import com.synopsys.arc.jenkins.plugins.rolestrategy.RoleType
 import com.michelin.cio.hudson.plugins.rolestrategy.RoleBasedAuthorizationStrategy
 import com.michelin.cio.hudson.plugins.rolestrategy.Role
 import com.michelin.cio.hudson.plugins.rolestrategy.PermissionEntry
-import ru.yandex.qatools.allure.jenkins.tools.AllureCommandlineInstallation
+import org.allurereport.jenkins.tools.AllureCommandlineInstallation
 import hudson.model.ParametersDefinitionProperty
 import hudson.model.StringParameterDefinition
 
