@@ -3,14 +3,18 @@ package group17.steps.sales;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import group17.api.sales.SalesApi;
+import group17.api.sales.SalesPurchaseApi;
 import group17.api.sales.SalesSetupApi;
 import io.restassured.response.Response;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -29,20 +33,37 @@ public final class SalesContext {
     String plantName;
     BigDecimal unitPrice;
     int soldQuantity;
-    Long saleId;
     Response response;
 
-    private SalesApi admin;
-    private SalesSetupApi setup;
+    // The newest sale or purchase, then the Admin's sales in the order they were made.
+    Long saleId;
+    final List<Long> adminSaleIds = new ArrayList<>();
+    Long purchaseId;
 
-    SalesApi admin() {
-        if (admin == null) admin = new SalesApi("Admin");
-        return admin;
+    private final Map<String, SalesApi> sales = new HashMap<>();
+    private SalesSetupApi setup;
+    private SalesPurchaseApi purchases;
+
+    /** The Sales API as Admin, Client or Guest. Each role logs in once per scenario. */
+    SalesApi sales(String role) { return sales.computeIfAbsent(role, SalesApi::new); }
+
+    SalesApi admin() { return sales("Admin"); }
+
+    SalesPurchaseApi purchases() {
+        if (purchases == null) purchases = new SalesPurchaseApi();
+        return purchases;
     }
 
     SalesSetupApi setup() {
         if (setup == null) setup = new SalesSetupApi();
         return setup;
+    }
+
+    void sell(String role, int quantity) {
+        soldQuantity = quantity;
+        response = sales(role).sell(plantId, quantity);
+        saleId = response.statusCode() == 201 ? body().at("/data/id").asLong() : null;
+        if (saleId != null) adminSaleIds.add(saleId);
     }
 
     JsonNode body() {

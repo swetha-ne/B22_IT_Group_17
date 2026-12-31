@@ -26,13 +26,25 @@ public final class SalesSetupApi extends BaseApiClient {
                 Map.of("name", name, "categoryId", categoryId, "price", price, "quantity", quantity)));
     }
 
+    /** Changes only the price. The name, category and current stock stay the same. */
+    public void changePrice(long plantId, BigDecimal price) {
+        var plant = expect(200, request().get(PLANTS + "/{id}", plantId)).jsonPath();
+        String body = SalesPayload.from("plant.json", Map.of("name", plant.getString("data.name"),
+                "categoryId", plant.getLong("data.categoryId"), "price", price, "quantity", plant.getInt("data.quantity")));
+        expect(200, request().contentType("application/json").body(body).put(PLANTS + "/{id}", plantId));
+    }
+
     public int stockOf(long plantId) {
         return expect(200, request().get(PLANTS + "/{id}", plantId)).jsonPath().getInt("data.quantity");
     }
 
-    /** IDs of the plants offered in the Sell Plant dropdown. */
+    /** The plants offered in the Sell Plant dropdown. */
+    public Response plantsInStock() {
+        return request().get(PLANTS + "/in-stock");
+    }
+
     public List<Long> plantIdsInStock() {
-        return expect(200, request().get(PLANTS + "/in-stock")).jsonPath().getList("data.id", Long.class);
+        return expect(200, plantsInStock()).jsonPath().getList("data.id", Long.class);
     }
 
     public void deletePlant(long plantId) {
@@ -48,7 +60,7 @@ public final class SalesSetupApi extends BaseApiClient {
     }
 
     // A failed preparation is not a test result, so it stops the scenario with a clear reason.
-    private static Response expect(int status, Response response) {
+    static Response expect(int status, Response response) {
         if (response.statusCode() != status) {
             throw new IllegalStateException("Test data request returned " + response.statusCode()
                     + " instead of " + status + ": " + response.asString());

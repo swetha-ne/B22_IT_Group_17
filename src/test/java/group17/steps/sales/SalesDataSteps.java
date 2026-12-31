@@ -1,5 +1,6 @@
 package group17.steps.sales;
 
+import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import java.math.BigDecimal;
@@ -16,10 +17,32 @@ public final class SalesDataSteps {
 
     @Given("a plant priced {bigdecimal} with {int} in stock")
     public void plant(BigDecimal price, int stock) {
-        context.plantName = "Sale Plant " + context.suffix;
+        create("Sale Plant", price, stock);
+    }
+
+    @Given("these plants exist:")
+    public void plants(DataTable table) {
+        table.asMaps().forEach(row -> create(row.get("name"), new BigDecimal(row.get("price")), Integer.parseInt(row.get("stock"))));
+    }
+
+    @Given("the Admin sells {int} of the plant {int} times")
+    public void sellTimes(int quantity, int times) {
+        for (int i = 0; i < times; i++) {
+            context.sell("Admin", quantity);
+            if (context.saleId == null) throw new IllegalStateException("Sale refused: " + context.response.asString());
+        }
+    }
+
+    @Given("the Client buys {int} of the plant")
+    public void buy(int quantity) {
+        context.purchaseId = context.purchases().buy(context.plantId, quantity);
+        context.saleId = context.purchaseId;
+    }
+
+    @Given("the Admin changes the price of the plant to {bigdecimal}")
+    public void changePrice(BigDecimal price) {
+        context.setup().changePrice(context.plantId, price);
         context.unitPrice = price;
-        context.plantId = context.setup().createPlant(context.plantName, subCategory(), price, stock);
-        context.createdPlants.put(context.plantId, context.plantName);
     }
 
     @Given("a plant that does not exist")
@@ -37,6 +60,13 @@ public final class SalesDataSteps {
     public void noSale() {
         assertEquals(List.of(), context.admin().saleIds(context.plantId, context.plantName),
                 "Sale IDs of " + context.plantName);
+    }
+
+    private void create(String name, BigDecimal price, int stock) {
+        context.plantName = name + " " + context.suffix;
+        context.unitPrice = price;
+        context.plantId = context.setup().createPlant(context.plantName, subCategory(), price, stock);
+        context.createdPlants.put(context.plantId, context.plantName);
     }
 
     // Plants must belong to a sub-category. Category names allow only 10 characters.

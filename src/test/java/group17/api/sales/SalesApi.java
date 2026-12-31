@@ -15,6 +15,11 @@ public final class SalesApi extends BaseApiClient {
         return request().queryParams(query).get(SALES);
     }
 
+    /** Use with the Guest role, which sends no token of its own. */
+    public Response listWithToken(String token) {
+        return request().header("Authorization", "Bearer " + token).get(SALES);
+    }
+
     public Response sell(long plantId, int quantity) {
         return create(SalesPayload.from("sale.json", Map.of("plantId", plantId, "quantity", quantity)));
     }

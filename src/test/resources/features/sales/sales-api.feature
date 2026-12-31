@@ -73,3 +73,51 @@ Feature: Sales Management API
     Then the sale is deleted
     And the plant has 10 left in stock
     And no sale is recorded for the plant
+
+  @TC-SALES-API-08
+  Scenario: Deleting a client's purchase removes it from the client's purchases
+    Given a plant priced 12.50 with 10 in stock
+    And the Client buys 2 of the plant
+    When the Admin deletes the sale
+    Then the sale is deleted
+    And no sale is recorded for the plant
+    And the purchase is no longer in the Client's purchases
+
+  # Known defect: buying does not reduce the stock, so the delete leaves too many.
+  @TC-SALES-API-08 @BUG-021
+  Scenario: Deleting a client's purchase returns its quantity to stock
+    Given a plant priced 12.50 with 10 in stock
+    And the Client buys 2 of the plant
+    When the Admin deletes the sale
+    Then the plant has 10 left in stock
+
+  @TC-SALES-API-13
+  Scenario Outline: A <role> cannot list the sales
+    When the <role> lists the sales
+    Then the request is refused with status <status> and message "<message>"
+
+    Examples:
+      | role   | status | message                                            |
+      | Guest  | 401    | Authentication required                            |
+      | Client | 403    | You do not have permission to access this resource |
+
+  @TC-SALES-API-13
+  Scenario: An invalid token cannot list the sales
+    When someone with an invalid token lists the sales
+    Then the request is refused with status 401 and message "Invalid or expired token"
+
+  @TC-SALES-API-13
+  Scenario: A Client cannot sell a plant as the Admin
+    Given a plant priced 10.00 with 10 in stock
+    When the Client sells 1 of the plant
+    Then the request is refused with status 403 and message "You do not have permission to access this resource"
+    And the plant has 10 left in stock
+    And no sale is recorded for the plant
+
+  @TC-SALES-API-13
+  Scenario: A Client cannot delete a sale
+    Given a plant priced 10.00 with 10 in stock
+    And the Admin sells 1 of the plant
+    When the Client deletes the sale
+    Then the request is refused with status 403 and message "You do not have permission to access this resource"
+    And the sale is still recorded
