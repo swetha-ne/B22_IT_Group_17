@@ -21,6 +21,11 @@ def validate(results, member, manifest_path):
     allure = list((results / "allure-results").glob("*-result.json"))
     if len(allure) != len(cases):
         raise ValueError(f"Allure has {len(allure)} results; Cucumber has {len(cases)}")
+    if run.get("testCommit"):
+        for result_file in allure:
+            result = json.loads(result_file.read_text(encoding="utf-8"))
+            if {"name": "owner", "value": member} not in result.get("labels", []):
+                raise ValueError(f"Allure owner missing: {result_file.name}")
     if not list((results / "surefire-reports").glob("TEST-*.xml")):
         raise ValueError("JUnit execution results are missing")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path else {}

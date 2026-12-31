@@ -10,6 +10,7 @@ import secrets
 import signal
 import subprocess
 import uuid
+from enrich_allure import enrich
 
 
 MEMBERS = {
@@ -101,6 +102,7 @@ def run(args):
             if rows[1::2] != ["5", "13", "4"]:
                 raise RuntimeError(f"Catalog fixture counts differ: {rows}")
         status = compose("run", "--rm", "--no-deps", "runner", check=False).returncode
+        enrich(results, args.member, commit, app_hash)
     finally:
         with (results / "environment.log").open("wb") as log:
             compose("logs", "--no-color", "qa-app", "qa-db", check=False,
