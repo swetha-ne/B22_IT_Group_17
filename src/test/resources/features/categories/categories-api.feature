@@ -68,3 +68,12 @@ Feature: Admin category management API
     Then the category API returns 400 with success false and message "Validation failed"
     And the category API reports an error for field "name"
     And the stored category count is unchanged
+
+  @CAT-API-009
+  Scenario: Rename a leaf category and move it to a different main parent
+    Given these main categories exist in order: "Indoor,Outdoor"
+    And the category "Cactus" exists under "Indoor"
+    When the Admin updates category "Cactus" to "Aloe" under "Outdoor"
+    Then the category API returns 200 with success true and message "Category updated successfully"
+    And the category response retains the ID of "Cactus" with name "Aloe" and parent "Outdoor"
+    And category "Cactus" is stored as "Aloe" under "Outdoor"
