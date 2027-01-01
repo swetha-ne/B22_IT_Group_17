@@ -59,3 +59,14 @@ Feature: Admin category management in the browser
     And the Admin saves the category form
     Then the category list displays a success message "Category created successfully"
     And the category table shows "Oak" as a main category
+
+  @CAT-UI-007
+  Scenario: Save a ten-character subcategory under a main category
+    Given these main categories exist in order: "Outdoor"
+    And no category named "SilverFern" exists under "Outdoor"
+    When the Admin opens the new category form directly
+    And the Admin enters category name "SilverFern"
+    And the Admin chooses "Outdoor" in the category form
+    And the Admin saves the category form
+    Then the category list displays a success message "Category created successfully"
+    And the category table shows "Outdoor" as the parent of "SilverFern"
