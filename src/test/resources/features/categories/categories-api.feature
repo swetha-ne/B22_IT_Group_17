@@ -33,3 +33,11 @@ Feature: Admin category management API
   Scenario: Reject page zero
     When the Admin requests category API page 0
     Then the category API returns 400 with success false and message "Page must be 1 or greater"
+
+  @CAT-API-005
+  Scenario: Create a main category with three characters after trimming
+    Given no category named "Ivy" exists at the main level
+    When the Admin submits the main category name "  Ivy  "
+    Then the category API returns 201 with success true and message "Category created successfully"
+    And the created category is named "Ivy" with no parent
+    And its saved category name is "Ivy" with no parent
