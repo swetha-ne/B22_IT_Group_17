@@ -77,3 +77,12 @@ Feature: Admin category management API
     Then the category API returns 200 with success true and message "Category updated successfully"
     And the category response retains the ID of "Cactus" with name "Aloe" and parent "Outdoor"
     And category "Cactus" is stored as "Aloe" under "Outdoor"
+
+  @CAT-API-010
+  Scenario: Reject moving a main category that already has a child
+    Given these main categories exist in order: "Indoor,Outdoor"
+    And the category "Cactus" exists under "Indoor"
+    When the Admin updates category "Indoor" to "Indoor" under "Outdoor"
+    Then the category API returns 400 with success false and message "Validation failed"
+    And the category API field "parentId" has error "A category with sub-categories cannot be moved under another category"
+    And category "Indoor" is stored as "Indoor" with no parent
