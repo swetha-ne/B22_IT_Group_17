@@ -14,7 +14,24 @@ pipeline {
         stage('Checkout orchestration') {
             steps {
                 deleteDir()
-                dir('infra') { checkout(scm: scm, poll: false, changelog: false) }
+                dir('infra') {
+                    script {
+                        if (env.JOB_NAME.startsWith('Group17-pull-requests/')) {
+                            // The administrator substitutes the reviewed commit when installing
+                            // the controller-managed default Jenkinsfile.
+                            def infraCommit = '__GROUP17_PR_INFRA_SHA__'
+                            if (!(infraCommit ==~ /[a-f0-9]{40}/)) {
+                                error('Configure the reviewed infrastructure commit for PR builds.')
+                            }
+                            checkout(scm: [$class: 'GitSCM',
+                                branches: [[name: infraCommit]],
+                                userRemoteConfigs: [[url: env.QA_REPOSITORY]]],
+                                poll: false, changelog: false)
+                        } else {
+                            checkout(scm: scm, poll: false, changelog: false)
+                        }
+                    }
+                }
             }
         }
         stage('Select reviewed tests') {
@@ -34,7 +51,20 @@ pipeline {
                     def job = env.JOB_BASE_NAME
                     def selected
                     def ref
-                    if (members.containsKey(job)) {
+                    if (env.JOB_NAME.startsWith('Group17-pull-requests/')) {
+                        def pr = env.CHANGE_ID
+                        def source = env.CHANGE_BRANCH
+                        def target = env.CHANGE_TARGET
+                        // Origin-only PR discovery is also enforced on the multibranch source.
+                        def memberBranches = branches.values().toList() + ['feature/224007G-user-management']
+                        if (!(pr ==~ /[1-9][0-9]*/) ||
+                            !((source in memberBranches && target in ['dev', 'main']) ||
+                              (source == 'dev' && target == 'main'))) {
+                            error('PR must originate from an enrolled group branch and target dev or main.')
+                        }
+                        selected = members.keySet().toList()
+                        ref = "refs/pull/${pr}/merge"
+                    } else if (members.containsKey(job)) {
                         selected = [job]
                         ref = 'refs/heads/' + branches[job]
                     } else if (job in ['Group17-dev', 'Group17-main']) {
@@ -55,11 +85,16 @@ pipeline {
                     def destination = branchName ? "refs/remotes/origin/${branchName}" : "refs/remotes/origin/reviewed-pr-${params.PR_NUMBER}"
                     def branchSpec = branchName ? "*/${branchName}" : destination
                     dir('tests') {
-                        checkout([$class: 'GitSCM',
-                            branches: [[name: branchSpec]],
-                            userRemoteConfigs: [[url: env.QA_REPOSITORY,
-                                refspec: "+${ref}:${destination}"]],
-                            extensions: [[$class: 'CloneOption', honorRefspec: true, shallow: true, depth: 1]]])
+                        if (env.JOB_NAME.startsWith('Group17-pull-requests/')) {
+                            // GitHub Branch Source selects the discovered PR merge revision.
+                            checkout scm
+                        } else {
+                            checkout([$class: 'GitSCM',
+                                branches: [[name: branchSpec]],
+                                userRemoteConfigs: [[url: env.QA_REPOSITORY,
+                                    refspec: "+${ref}:${destination}"]],
+                                extensions: [[$class: 'CloneOption', honorRefspec: true, shallow: true, depth: 1]]])
+                        }
                     }
                     env.TEST_COMMIT = sh(returnStdout: true, script: 'git -C tests rev-parse HEAD').trim()
                     if (job == 'Group17-reviewed-pr' && env.TEST_COMMIT != params.REVIEWED_MERGE_SHA.trim()) {

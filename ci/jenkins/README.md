@@ -85,6 +85,28 @@ The fixture runs in a newly created schema called `qa_g17_student_id_lowercase`.
 
 Individual jobs run the fixed member tag. Group17-dev and Group17-main run the integrated suites for their corresponding branches. Group17-reviewed-pr is a maintainer-only manual job that requires the reviewed merge SHA and PR number. The group build records missing fixtures or manifests as an incomplete coverage failure. Polling starts after a job has had an initial checkout.
 
+## Automatic pull request builds (GitHub App and webhook)
+
+The separate `Group17-pull-requests` Multibranch Pipeline discovers origin pull requests and uses GitHub's proposed merge revision. It uses a controller-managed Jenkinsfile pinned to the reviewed infrastructure commit, with the same isolated test runner and group coverage validation. Fork PRs are excluded by the branch source. The pipeline validates the source branch and target (`dev` or `main`) before running tests. PRs targeting a branch that lacks member fixtures/manifests report incomplete coverage.
+
+Both `github-branch-source` and `pipeline-multibranch-defaults` must be installed and active on the controller. The controller Dockerfile installs these for new deployments. On an existing lab, install them from Manage Jenkins / Plugins before configuring the folder.
+
+From a reviewed, committed infrastructure checkout, configure the folder and generate the webhook secret in the private deployment-state directory:
+
+```powershell
+python ci/jenkins/configure_pr.py --state ../output/aws-lab-state
+```
+
+Use the actual state path if the infrastructure checkout is a separate worktree. Anonymous discovery is available for public-repository testing while app authorization is pending. A repository owner should create or approve a GitHub App installed on `swetha-ne/B22_IT_Group_17`, with Contents and Pull requests read, Metadata read, and Commit statuses read/write. Enable push and pull request events. Use the HTTPS webhook URL `https://jenkins.lakshan.online/github-webhook/` and the saved `github-webhook-secret.txt` value. The webhook secret belongs in the App's webhook secret field, and the App private key belongs in Jenkins Credentials, neither in Git.
+
+Add the App credential in Jenkins as kind GitHub App with its App ID and a Jenkins-compatible private key. Restrict it to the group repository, with read-only access to contents in build contexts. Then select it for the branch source:
+
+```powershell
+python ci/jenkins/configure_pr.py --state ../output/aws-lab-state --app-credential-id group17-github-app
+```
+
+Scan the multibranch folder initially. Open or update an eligible PR and verify that GitHub reports a successful webhook delivery, a PR child job appears, Jenkins publishes Allure results, and GitHub receives the corresponding commit status. Existing member and integration jobs continue to poll GitHub.
+
 ## Closing the lab
 
 Export the Jenkins Allure reports, raw results, JUnit XML, coverage files and relevant logs before the expiry. The cleanup command below terminates the lab and removes the dedicated staging bucket, security group, IAM role/profile and budget using the deployment record. Check the billing dashboard for remaining charges.
