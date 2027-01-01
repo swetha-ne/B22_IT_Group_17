@@ -10,8 +10,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-
 public final class CategoryScenarioState {
     record CategoryKey(String name, Long parentId) {}
 
@@ -32,7 +30,9 @@ public final class CategoryScenarioState {
 
     long id(String name) {
         Long id = categoryIds.get(name);
-        assertNotNull(id, "Missing category fixture: " + name);
+        if (id == null) {
+            throw new AssertionError("Missing category fixture: " + name);
+        }
         return id;
     }
 

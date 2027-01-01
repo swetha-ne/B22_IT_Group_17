@@ -8,7 +8,9 @@ import io.restassured.response.Response;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static group17.utils.CategoryChecks.checkAll;
+import static group17.utils.CategoryChecks.checkStatus;
+import static group17.utils.CategoryChecks.expectEqual;
 
 public final class CategoryApiSteps {
     private final CategoryScenarioState state;
@@ -85,59 +87,62 @@ public final class CategoryApiSteps {
     @Then("the category results are exactly {string} in order")
     public void checkRows(String expected) {
         List<String> names = CategoryDataSteps.names(expected);
-        assertEquals(names, state.response.jsonPath().getList("data.content.name", String.class));
-        assertEquals(names.stream().map(state::id).toList(),
-                state.response.jsonPath().getList("data.content.id", Long.class));
+        expectEqual(names, state.response.jsonPath().getList("data.content.name", String.class), "Category names");
+        expectEqual(names.stream().map(state::id).toList(),
+                state.response.jsonPath().getList("data.content.id", Long.class), "Category IDs");
     }
 
     @Then("the category response has page {int}, size {int}, {long} records and {int} pages")
     public void checkPage(int page, int size, long count, int pages) {
         var json = state.response.jsonPath();
-        assertAll(
-                () -> assertEquals(page, json.getInt("data.page")),
-                () -> assertEquals(size, json.getInt("data.size")),
-                () -> assertEquals(count, json.getLong("data.totalElements")),
-                () -> assertEquals(pages, json.getInt("data.totalPages")));
+        checkAll(
+                () -> expectEqual(page, json.getInt("data.page"), "Page number"),
+                () -> expectEqual(size, json.getInt("data.size"), "Page size"),
+                () -> expectEqual(count, json.getLong("data.totalElements"), "Total category count"),
+                () -> expectEqual(pages, json.getInt("data.totalPages"), "Total pages"));
     }
 
     @Then("the category result count is {long}")
     public void resultCount(long count) {
-        assertEquals(count, state.response.jsonPath().getLong("data.totalElements"));
+        expectEqual(count, state.response.jsonPath().getLong("data.totalElements"), "Category result count");
     }
 
     @Then("the first category result has parent {string}")
     public void checkParent(String name) {
         var json = state.response.jsonPath();
-        assertEquals(state.id(name), json.getLong("data.content[0].parentId"));
-        assertEquals(name, json.getString("data.content[0].parentName"));
+        expectEqual(state.id(name), json.getLong("data.content[0].parentId"), "Parent ID");
+        expectEqual(name, json.getString("data.content[0].parentName"), "Parent name");
     }
 
     @Then("the category API field {string} has error {string}")
     public void fieldError(String field, String message) {
-        assertEquals(message, state.response.jsonPath().getString("errors." + field));
+        expectEqual(message, state.response.jsonPath().getString("errors." + field), "Error for " + field);
     }
 
     @Then("the category API rejects the numeric name without creating a category")
     public void rejectNumericName() {
-        assertAll(
+        checkAll(
                 () -> checkEnvelope(state.response, 400, false, "Validation failed"),
                 () -> {
                     String message = state.response.jsonPath().getString("errors.name");
-                    assertNotNull(message, "Missing field error for name");
-                    assertFalse(message.isBlank(), "Blank field error for name");
+                    if (message == null || message.isBlank()) {
+                        throw new AssertionError("Expected a field error for name");
+                    }
                 },
                 this::countUnchanged);
     }
 
     @Then("the stored category count is unchanged")
     public void countUnchanged() {
-        assertEquals(state.initialCount.longValue(), state.api().count());
+        expectEqual(state.initialCount.longValue(), state.api().count(), "Category count should be unchanged");
     }
 
     @Then("the created category is named {string} with no parent")
     public void checkCreated(String name) {
         long id = state.response.jsonPath().getLong("data.id");
-        assertTrue(id > 0);
+        if (id <= 0) {
+            throw new AssertionError("Expected a positive category ID but got " + id);
+        }
         checkData(state.response, id, name, null);
     }
 
@@ -171,7 +176,9 @@ public final class CategoryApiSteps {
 
     @Then("the category response omits the data field")
     public void noData() {
-        assertFalse(state.response.jsonPath().getMap("").containsKey("data"));
+        if (state.response.jsonPath().getMap("").containsKey("data")) {
+            throw new AssertionError("Expected the response to omit the data field");
+        }
     }
 
     @Then("the category API returns {int} with {string} for the old ID of {string}")
@@ -182,28 +189,28 @@ public final class CategoryApiSteps {
 
     private void checkSaved(long id, String name, String parent) {
         Response stored = state.api().get(id);
-        stored.then().statusCode(200);
+        checkStatus(stored, 200);
         checkData(stored, id, name, parent);
     }
 
     private void checkData(Response response, long id, String name, String parent) {
         var json = response.jsonPath();
-        assertEquals(id, json.getLong("data.id"));
-        assertEquals(name, json.getString("data.name"));
+        expectEqual(id, json.getLong("data.id"), "Category ID");
+        expectEqual(name, json.getString("data.name"), "Category name");
         if (parent == null) {
-            assertNull(json.get("data.parentId"));
-            assertNull(json.get("data.parentName"));
+            expectEqual(null, json.get("data.parentId"), "Main category parent ID");
+            expectEqual(null, json.get("data.parentName"), "Main category parent name");
         } else {
-            assertEquals(state.id(parent), json.getLong("data.parentId"));
-            assertEquals(parent, json.getString("data.parentName"));
+            expectEqual(state.id(parent), json.getLong("data.parentId"), "Parent ID");
+            expectEqual(parent, json.getString("data.parentName"), "Parent name");
         }
     }
 
     private static void checkEnvelope(Response response, int status, boolean success, String message) {
         var json = response.jsonPath();
-        assertAll(
-                () -> assertEquals(status, response.statusCode(), response::asString),
-                () -> assertEquals(success, json.get("success")),
-                () -> assertEquals(message, json.getString("message")));
+        checkAll(
+                () -> checkStatus(response, status),
+                () -> expectEqual(success, json.get("success"), "Success flag"),
+                () -> expectEqual(message, json.getString("message"), "Response message"));
     }
 }

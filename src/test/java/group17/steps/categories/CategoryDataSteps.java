@@ -6,7 +6,8 @@ import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static group17.utils.CategoryChecks.checkStatus;
+import static group17.utils.CategoryChecks.expectEqual;
 
 public final class CategoryDataSteps {
     private final CategoryScenarioState state;
@@ -17,7 +18,7 @@ public final class CategoryDataSteps {
 
     @Given("the category list is empty")
     public void emptyCategoryList() {
-        assertEquals(0, state.api().count(), "Use an isolated category test database without existing categories");
+        expectEqual(0L, state.api().count(), "Use an isolated category test database without existing categories");
     }
 
     @Given("these main categories exist in order: {string}")
@@ -45,21 +46,22 @@ public final class CategoryDataSteps {
     @Given("a plant named {string} costing {bigdecimal} with quantity {int} exists in category {string}")
     public void createPlant(String name, BigDecimal price, int quantity, String category) {
         var result = state.api().createPlant(name, price, quantity, state.id(category));
-        result.then().statusCode(201);
+        checkStatus(result, 201);
         state.plants.add(result.jsonPath().getLong("data.id"));
     }
 
     private void createCategory(String name, Long parentId) {
         assertAbsent(name, parentId);
         var result = state.api().create(name, parentId);
-        result.then().statusCode(201);
+        checkStatus(result, 201);
         state.recordCreated(result);
         state.categoryIds.put(name, result.jsonPath().getLong("data.id"));
     }
 
     private void assertAbsent(String name, Long parentId) {
-        assertEquals(List.of(), state.api().exactIds(name, parentId),
-                "Category fixture already exists: " + name + ". Use an isolated test database.");
+        if (!state.api().exactIds(name, parentId).isEmpty()) {
+            throw new AssertionError("Category fixture already exists: " + name + ". Use an isolated test database.");
+        }
     }
 
     static List<String> names(String list) {
