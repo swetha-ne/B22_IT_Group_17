@@ -94,3 +94,15 @@ Feature: Admin category management in the browser
     And the Admin chooses "Shade" in the category form
     And the Admin saves the category form
     Then the new category form shows a red name error "Category name already exists"
+
+  @CAT-UI-011
+  Scenario: Save a new name from the Edit Category form
+    Given these main categories exist in order: "Moss"
+    And no category named "Mossy" exists at the main level
+    When the Admin opens the category list
+    And the Admin clicks Edit for category "Moss"
+    Then the edit form for category "Moss" prefills its name
+    When the Admin enters category name "Mossy"
+    And the Admin saves the category form
+    Then the category list displays a success message "Category updated successfully"
+    And the category row for "Moss" now shows "Mossy"
