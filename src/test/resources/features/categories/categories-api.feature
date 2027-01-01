@@ -17,3 +17,14 @@ Feature: Admin category management API
     Then the category API returns 200 with success true and message "Categories retrieved successfully"
     And the category results are exactly "Fern_A" in order
     And the category result count is 1
+
+  @CAT-API-003
+  Scenario: Filter to the children of one main category
+    Given these main categories exist in order: "Indoor,Outdoor"
+    And the category "Cactus" exists under "Indoor"
+    And the category "Roses" exists under "Outdoor"
+    When the Admin filters the category API by "Indoor"
+    Then the category API returns 200 with success true and message "Categories retrieved successfully"
+    And the category results are exactly "Cactus" in order
+    And the first category result has parent "Indoor"
+    And the category result count is 1
