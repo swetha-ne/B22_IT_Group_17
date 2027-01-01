@@ -70,3 +70,10 @@ Feature: Admin category management in the browser
     And the Admin saves the category form
     Then the category list displays a success message "Category created successfully"
     And the category table shows "Outdoor" as the parent of "SilverFern"
+
+  @CAT-UI-008
+  Scenario: Show a required-field error when the name contains only spaces
+    When the Admin opens the new category form directly
+    And the Admin enters category name "   "
+    And the Admin saves the category form
+    Then the new category form shows a red name error "Category name is required"
