@@ -96,3 +96,11 @@ Feature: Admin category management API
     Then the category API returns 400 with success false and message "Validation failed"
     And the category API field "parentId" has error "A category with plants must stay a sub-category"
     And category "Cactus" is stored as "Cactus" under "Indoor"
+
+  @CAT-API-012
+  Scenario: Save an accented name alongside the unaccented spelling
+    Given these main categories exist in order: "Cafe,Veranda"
+    When the Admin updates category "Veranda" to main category "Café"
+    Then the category API returns 200 with success true and message "Category updated successfully"
+    And the category response retains the ID of "Veranda" with name "Café" and no parent
+    And category "Veranda" is stored as "Café" with no parent
