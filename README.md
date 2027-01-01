@@ -81,7 +81,7 @@ Install Chrome or Edge for UI cases. Selenium Manager resolves drivers, or set Q
     mvn clean test "-Dcucumber.filter.tags=@ui" "-Dbrowser=edge" "-Dheadless=false"
     mvn clean test
 
-Replace @YOUR_ID with your own tag. The dry run checks step discovery without invoking the app. The final command runs every scenario. Review target/cucumber.html, target/cucumber.json and target/surefire-reports/. Record known defects separately from setup failures. Restore any changed data and keep incompatible fixtures on separate test instances.
+Replace @YOUR_ID with your own tag. The dry run checks step discovery without invoking the app. The final command runs every scenario. Review target/allure-results for Allure, target/cucumber.json for CI results, and target/surefire-reports for Maven results. Record known defects separately from setup failures. Restore any changed data and keep incompatible fixtures on separate test instances.
 
 ## Pull requests and Jenkins
 
