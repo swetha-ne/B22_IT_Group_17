@@ -14,7 +14,12 @@ def target = jobs[env.BRANCH_NAME]
 if (!target) {
     error('Unenrolled branch.')
 }
-if (!currentBuild.getBuildCauses('jenkins.branch.BranchEventCause')) {
+// The GitHub Branch Source also emits branch-discovery events when a PR closes.
+// Restrict downstream dispatch to the actual branch-push cause.
+def pushCause = currentBuild.getBuildCauses('jenkins.branch.BranchEventCause').any {
+    it.shortDescription == "Push event to branch ${env.BRANCH_NAME}"
+}
+if (!pushCause) {
     echo 'Branch discovery only. A GitHub push event is required to dispatch tests.'
     currentBuild.result = 'NOT_BUILT'
     return
