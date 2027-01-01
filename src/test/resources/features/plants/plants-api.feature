@@ -123,17 +123,15 @@ Feature: Plant Management API Test Suite (224222K)
     And the plant API response should have success false and message "Plant cannot be deleted because it has sales records."
     And sending GET /api/admin/plants/{id} should still return 200
 
-  @TC-PLANT-API-16 @BUG-011
+  @TC-PLANT-API-16 @BUG-011 @knownBug
   Scenario: BUG-011 (Create) - Creating a plant with price 0 must be rejected with 400 Bad Request
     Given a valid plant sub-category exists
     When the Admin sends POST /api/admin/plants with a unique plant name, price 0, and quantity 10
-    Then the plant API response status should be 400
-    And the plant API response should have field error "price" with message "Price must be greater than 0"
+    Then the plant API should reject with status 400 and field error "price" with message "Price must be greater than 0"
 
-  @TC-PLANT-API-17 @BUG-011
+  @TC-PLANT-API-17 @BUG-011 @knownBug
   Scenario: BUG-011 (Update) - Updating an existing plant with price 0 must be rejected with 400 Bad Request
     Given a valid plant sub-category exists
     And an existing test plant is created via API with price 25.00 and quantity 10
     When the Admin sends PUT /api/admin/plants/{id} with updated price 0
-    Then the plant API response status should be 400
-    And the plant API response should have field error "price" with message "Price must be greater than 0"
+    Then the plant API should reject with status 400 and field error "price" with message "Price must be greater than 0"

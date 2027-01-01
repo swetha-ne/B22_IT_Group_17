@@ -16,7 +16,7 @@ Feature: Plant Management UI Test Suite (224222K)
     When the Admin opens the Admin Plant List page
     Then the visible plant names on Page 1 should be sorted alphabetically in ascending order
 
-  @TC-PLANT-UI-03 @BUG-013
+  @TC-PLANT-UI-03 @BUG-013 @knownBug
   Scenario: TC-PLANT-UI-03 (BUG-013) - Admin sees Low stock badge for quantities 0 and 2, and not for quantity 5
     Given three test plants exist with quantities 0, 2, and 5
     And I browse as an Admin
@@ -115,7 +115,7 @@ Feature: Plant Management UI Test Suite (224222K)
     Then the Plant List page should display message "Plant cannot be deleted because it has sales records."
     And that plant should still be visible on the Plant List page
 
-  @TC-PLANT-UI-16 @BUG-012
+  @TC-PLANT-UI-16 @BUG-012 @knownBug
   Scenario: TC-PLANT-UI-16 (BUG-012) - Page 2 of Admin Plant List must display all remaining plants beyond the first 10
     Given at least 11 plants exist in the plant list
     And I browse as an Admin

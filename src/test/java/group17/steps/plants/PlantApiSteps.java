@@ -179,6 +179,16 @@ public final class PlantApiSteps {
         state.lastResponse = state.adminApi().deletePlant(state.currentPlantId);
     }
 
+    @Then("the plant API should reject with status {int} and field error {string} with message {string}")
+    public void plantApiShouldRejectWithStatusAndFieldError(int expectedStatus, String field, String expectedMessage) {
+        assertEquals(expectedStatus, state.lastResponse.statusCode(),
+                "Unexpected HTTP status. Body: " + state.lastResponse.asString());
+        assertFalse(state.lastResponse.jsonPath().getBoolean("success"),
+                "Expected success=false. Body: " + state.lastResponse.asString());
+        assertEquals(expectedMessage, state.lastResponse.jsonPath().getString("errors." + field),
+                "Unexpected error for '" + field + "'. Body: " + state.lastResponse.asString());
+    }
+
     @Then("the plant API response status should be {int}")
     public void plantApiResponseStatusShouldBe(int expectedStatus) {
         assertEquals(expectedStatus, state.lastResponse.statusCode(),

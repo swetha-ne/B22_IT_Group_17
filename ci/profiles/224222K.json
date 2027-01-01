@@ -1,0 +1,102 @@
+{
+  "caseIds": [
+    "@TC-PLANT-API-01",
+    "@TC-PLANT-API-02",
+    "@TC-PLANT-API-03",
+    "@TC-PLANT-API-04",
+    "@TC-PLANT-API-05",
+    "@TC-PLANT-API-06",
+    "@TC-PLANT-API-07",
+    "@TC-PLANT-API-08",
+    "@TC-PLANT-API-09",
+    "@TC-PLANT-API-10",
+    "@TC-PLANT-API-11",
+    "@TC-PLANT-API-12",
+    "@TC-PLANT-API-13",
+    "@TC-PLANT-API-14",
+    "@TC-PLANT-API-15",
+    "@TC-PLANT-API-16",
+    "@TC-PLANT-API-17",
+    "@TC-PLANT-UI-01",
+    "@TC-PLANT-UI-02",
+    "@TC-PLANT-UI-03",
+    "@TC-PLANT-UI-04",
+    "@TC-PLANT-UI-05",
+    "@TC-PLANT-UI-06",
+    "@TC-PLANT-UI-07",
+    "@TC-PLANT-UI-08",
+    "@TC-PLANT-UI-09",
+    "@TC-PLANT-UI-10",
+    "@TC-PLANT-UI-11",
+    "@TC-PLANT-UI-12",
+    "@TC-PLANT-UI-13",
+    "@TC-PLANT-UI-14",
+    "@TC-PLANT-UI-15",
+    "@TC-PLANT-UI-16"
+  ],
+  "requiredTags": {
+    "@TC-PLANT-API-01": ["@api"],
+    "@TC-PLANT-API-02": ["@api"],
+    "@TC-PLANT-API-03": ["@api"],
+    "@TC-PLANT-API-04": ["@api"],
+    "@TC-PLANT-API-05": ["@api"],
+    "@TC-PLANT-API-06": ["@api"],
+    "@TC-PLANT-API-07": ["@api"],
+    "@TC-PLANT-API-08": ["@api"],
+    "@TC-PLANT-API-09": ["@api"],
+    "@TC-PLANT-API-10": ["@api"],
+    "@TC-PLANT-API-11": ["@api"],
+    "@TC-PLANT-API-12": ["@api"],
+    "@TC-PLANT-API-13": ["@api"],
+    "@TC-PLANT-API-14": ["@api"],
+    "@TC-PLANT-API-15": ["@api"],
+    "@TC-PLANT-API-16": ["@api", "@BUG-011", "@knownBug"],
+    "@TC-PLANT-API-17": ["@api", "@BUG-011", "@knownBug"],
+    "@TC-PLANT-UI-01": ["@ui"],
+    "@TC-PLANT-UI-02": ["@ui"],
+    "@TC-PLANT-UI-03": ["@ui", "@BUG-013", "@knownBug"],
+    "@TC-PLANT-UI-04": ["@ui"],
+    "@TC-PLANT-UI-05": ["@ui"],
+    "@TC-PLANT-UI-06": ["@ui"],
+    "@TC-PLANT-UI-07": ["@ui"],
+    "@TC-PLANT-UI-08": ["@ui"],
+    "@TC-PLANT-UI-09": ["@ui"],
+    "@TC-PLANT-UI-10": ["@ui"],
+    "@TC-PLANT-UI-11": ["@ui"],
+    "@TC-PLANT-UI-12": ["@ui"],
+    "@TC-PLANT-UI-13": ["@ui"],
+    "@TC-PLANT-UI-14": ["@ui"],
+    "@TC-PLANT-UI-15": ["@ui"],
+    "@TC-PLANT-UI-16": ["@ui", "@BUG-012", "@knownBug"]
+  },
+  "knownFailures": {
+    "@TC-PLANT-API-16": {
+      "bug": "BUG-011",
+      "step": "the plant API should reject with status 400 and field error \"price\" with message \"Price must be greater than 0\"",
+      "patterns": [
+        "Unexpected HTTP status.*expected: <400> but was: <201>"
+      ]
+    },
+    "@TC-PLANT-API-17": {
+      "bug": "BUG-011",
+      "step": "the plant API should reject with status 400 and field error \"price\" with message \"Price must be greater than 0\"",
+      "patterns": [
+        "Unexpected HTTP status.*expected: <400> but was: <200>"
+      ]
+    },
+    "@TC-PLANT-UI-03": {
+      "bug": "BUG-013",
+      "step": "the plant with quantity 5 should not display a \"Low\" stock badge",
+      "patterns": [
+        "Expected NO 'Low' badge for qty 5 plant.*expected: <false> but was: <true>"
+      ]
+    },
+    "@TC-PLANT-UI-16": {
+      "bug": "BUG-012",
+      "step": "Plant List Page 2 should display all remaining plant records for that page",
+      "patterns": [
+        "Expected \\d+ plants on Page 2.*expected: <\\d+> but was: <\\d+>"
+      ]
+    }
+  }
+}

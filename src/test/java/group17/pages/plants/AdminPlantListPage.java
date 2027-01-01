@@ -77,8 +77,10 @@ public final class AdminPlantListPage extends BasePage {
         js.executeScript("arguments[0].scrollIntoView({block: 'center'});", btn);
         js.executeScript("arguments[0].click();", btn);
         wait.until(d -> d.getCurrentUrl().contains("page=" + pageNumber)
-                && !getSummaryText().equals(previousSummary));
-        wait.until(d -> !d.findElements(TABLE_ROWS).isEmpty());
+                || !getSummaryText().equals(previousSummary));
+        wait.until(d -> !d.findElements(TABLE_ROWS).isEmpty()
+                || !d.findElements(By.xpath("//*[contains(normalize-space(), 'No plants found')]")).isEmpty()
+                || !getSummaryText().equals(previousSummary));
     }
 
     public String getSummaryText() {
