@@ -1,0 +1,72 @@
+{
+  "caseIds": [
+    "@CATALOG-API-001", "@CATALOG-API-002", "@CATALOG-API-003", "@CATALOG-API-004",
+    "@CATALOG-API-005", "@CATALOG-API-006", "@CATALOG-API-007", "@CATALOG-API-008",
+    "@DETAILS-API-001", "@DETAILS-API-002",
+    "@CATEGORY-API-001", "@CATEGORY-API-002", "@CATEGORY-API-004", "@CATEGORY-API-005", "@CATEGORY-API-006",
+    "@CATALOG-UI-001", "@CATALOG-UI-002", "@CATALOG-UI-003", "@CATALOG-UI-004", "@CATALOG-UI-005",
+    "@CATALOG-UI-006", "@CATALOG-UI-007", "@CATALOG-UI-008", "@CATALOG-UI-009", "@CATALOG-UI-011",
+    "@DETAILS-UI-001", "@DETAILS-UI-002", "@DETAILS-UI-003", "@DETAILS-UI-004", "@CATEGORY-UI-001",
+    "@REG-API-001", "@REG-API-002", "@REG-API-003",
+    "@REG-UI-001", "@REG-UI-002", "@REG-UI-003", "@REG-UI-004", "@REG-UI-005", "@REG-UI-006"
+  ],
+  "requiredTags": {
+    "@CATALOG-API-001": ["@api", "@task1"],
+    "@CATALOG-API-002": ["@api", "@task1"],
+    "@CATALOG-API-003": ["@api", "@task1"],
+    "@CATALOG-API-004": ["@api", "@task1"],
+    "@CATALOG-API-005": ["@api", "@task1"],
+    "@CATALOG-API-006": ["@api", "@task1"],
+    "@CATALOG-API-007": ["@api", "@task1"],
+    "@CATALOG-API-008": ["@api", "@task1"],
+    "@DETAILS-API-001": ["@api", "@task1"],
+    "@DETAILS-API-002": ["@api", "@task1"],
+    "@CATEGORY-API-001": ["@api", "@task1"],
+    "@CATEGORY-API-002": ["@api", "@task1"],
+    "@CATEGORY-API-004": ["@api", "@task1"],
+    "@CATEGORY-API-005": ["@api", "@task1"],
+    "@CATEGORY-API-006": ["@api", "@task1"],
+    "@CATALOG-UI-001": ["@ui", "@task1"],
+    "@CATALOG-UI-002": ["@ui", "@task1"],
+    "@CATALOG-UI-003": ["@ui", "@task1"],
+    "@CATALOG-UI-004": ["@ui", "@task1"],
+    "@CATALOG-UI-005": ["@ui", "@task1"],
+    "@CATALOG-UI-006": ["@ui", "@task1"],
+    "@CATALOG-UI-007": ["@ui", "@task1"],
+    "@CATALOG-UI-008": ["@ui", "@task1"],
+    "@CATALOG-UI-009": ["@ui", "@task1"],
+    "@CATALOG-UI-011": ["@ui", "@task1"],
+    "@DETAILS-UI-001": ["@ui", "@task1"],
+    "@DETAILS-UI-002": ["@ui", "@task1"],
+    "@DETAILS-UI-003": ["@ui", "@task1"],
+    "@DETAILS-UI-004": ["@ui", "@task1"],
+    "@CATEGORY-UI-001": ["@ui", "@task1"],
+    "@REG-API-001": ["@api", "@task3"],
+    "@REG-API-002": ["@api", "@task3"],
+    "@REG-API-003": ["@api", "@task3"],
+    "@REG-UI-001": ["@ui", "@task3"],
+    "@REG-UI-002": ["@ui", "@task3"],
+    "@REG-UI-003": ["@ui", "@task3"],
+    "@REG-UI-004": ["@ui", "@task3"],
+    "@REG-UI-005": ["@ui", "@task3"],
+    "@REG-UI-006": ["@ui", "@task3"]
+  },
+  "knownFailures": {
+    "@CATALOG-UI-002": {
+      "bug": "BUG-007",
+      "step": "the \"Aster\" card shows \"Out of Stock\" in red with Buy disabled",
+      "patterns": ["Multiple Failures \\(3 failures\\)", "Stock label.*expected: <Out of Stock> but was: <In Stock>", "Badge colour.*expected: <#dc3545> but was: <#198754>", "Buy enabled.*expected: <false> but was: <true>"]
+    },
+    "@CATALOG-UI-008": {
+      "bug": "BUG-007",
+      "step": "the \"Aster\" card shows \"Out of Stock\" in red with Buy disabled",
+      "patterns": ["Multiple Failures \\(3 failures\\)", "Stock label.*expected: <Out of Stock> but was: <In Stock>", "Badge colour.*expected: <#dc3545> but was: <#198754>", "Buy enabled.*expected: <false> but was: <true>"]
+    },
+    "@REG-API-001": {"bug": "BUG-008", "patterns": ["HTTP 500, success=false, message=Unexpected server error.*expected: <200> but was: <500>"]},
+    "@REG-API-002": {"bug": "BUG-008", "patterns": ["HTTP 500, success=false, message=Unexpected server error.*expected: <200> but was: <500>"]},
+    "@REG-UI-002": {"bug": "BUG-008", "patterns": ["but was: <Unexpected server error \\| Plants could not be loaded\\.>"]},
+    "@REG-UI-003": {"bug": "BUG-009", "patterns": ["expected: <Quantity must be greater than 0> but was: <Quantity must be at least 1>"]},
+    "@REG-UI-005": {"bug": "BUG-010", "patterns": ["but was: <page=2 \\| active=2 \\| Showing 13 of 13 plants \\| Mint>"]},
+    "@REG-UI-006": {"bug": "BUG-010", "patterns": ["but was: <page=2 \\| active=2 \\| Showing 13 of 13 plants \\| Mint>"]}
+  }
+}

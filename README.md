@@ -87,6 +87,8 @@ Replace @YOUR_ID with your own tag. The dry run checks step discovery without in
 
 Sync with origin/main before pushing. Check your diff, commit only relevant files, push your task branch and request a teammate review. Every member should have a reviewed pull request. Keep main available for combined runs.
 
+The shared Linux/AWS test pipeline uses Docker Compose, the supplied UI-enabled course JAR, one Linux Jenkins agent and Allure. See [Linux Jenkins lab and member enrollment](ci/jenkins/README.md) for the fixture, case manifest and pipeline instructions.
+
 Use a trusted Jenkins multibranch job with script path Jenkinsfile and a Windows agent labelled qa-windows. Install Java 21, Maven, Git and the chosen browser. The starter build compiles only. Once feature files exist, the pipeline checks /api/health, runs Maven and publishes JUnit and Cucumber results. Set QA_BASE_URL on the agent and supply Jenkins username/password credential IDs through QA_CLIENT_ID and QA_ADMIN_ID if needed. Bind credentials only for trusted code and test servers.
 
 Leave TAGS blank for the full team run or enter a Cucumber expression. A task branch may provide ci/profiles/BRANCH.properties with optional url, tags, client and admin keys. Replace every character outside letters, digits, underscores and hyphens in the branch name with a hyphen. The client and admin values are Jenkins credential IDs. A matching .ps1 validator runs only for that profile's default tags. The generic checker rejects empty runs and unexpected failures.
