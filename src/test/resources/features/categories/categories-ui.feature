@@ -12,3 +12,10 @@ Feature: Admin category management in the browser
     Then the category table shows exactly "Cat01,Cat02,Cat03,Cat04,Cat05,Cat06,Cat07,Cat08,Cat09,Cat10" in order
     When the Admin opens category list page 2
     Then the category table shows exactly "Cat11" in order
+
+  @CAT-UI-002
+  Scenario: Find partial category names without matching case
+    Given these main categories exist in order: "FernLeaf,FernPot,Moss"
+    When the Admin opens the category list
+    And the Admin searches the category list for "fErN"
+    Then the category table shows exactly "FernLeaf,FernPot" in order
