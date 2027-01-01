@@ -106,3 +106,13 @@ Feature: Admin category management in the browser
     And the Admin saves the category form
     Then the category list displays a success message "Category updated successfully"
     And the category row for "Moss" now shows "Mossy"
+
+  @CAT-UI-012
+  Scenario: Keep the original category name when cancelling an edit
+    Given these main categories exist in order: "Jade"
+    And no category named "JadeNew" exists at the main level
+    When the Admin opens the edit form directly for category "Jade"
+    And the Admin enters category name "JadeNew"
+    And the Admin cancels the category form
+    Then the category list is displayed
+    And the category row for "Jade" now shows "Jade"
