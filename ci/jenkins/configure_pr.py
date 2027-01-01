@@ -17,6 +17,8 @@ def main():
     parser.add_argument("--state", type=Path, required=True)
     parser.add_argument("--jenkins-url", default="https://jenkins.lakshan.online")
     parser.add_argument("--app-credential-id", default="")
+    parser.add_argument("--branch-events", action="store_true",
+                        help="Configure the eight push-driven branch jobs using the installed App")
     args = parser.parse_args()
 
     script_dir = Path(__file__).resolve().parent
@@ -28,11 +30,13 @@ def main():
     ).strip()
     if not re.fullmatch(r"[a-f0-9]{40}", sha):
         raise RuntimeError("Invalid reviewed commit")
+    pipeline_name = "branch-events.Jenkinsfile" if args.branch_events else "Jenkinsfile"
+    config_name = "configure-branches.groovy" if args.branch_events else "configure-pr.groovy"
     pipeline = subprocess.check_output(
-        git + ["show", f"{sha}:ci/jenkins/Jenkinsfile"]
+        git + ["show", f"{sha}:ci/jenkins/{pipeline_name}"]
     ).decode("utf-8")
     configuration = subprocess.check_output(
-        git + ["show", f"{sha}:ci/jenkins/configure-pr.groovy"]
+        git + ["show", f"{sha}:ci/jenkins/{config_name}"]
     ).decode("utf-8")
     accounts = json.loads((args.state / "jenkins-accounts.json").read_text())
     secret_file = args.state / "github-webhook-secret.txt"
@@ -73,11 +77,12 @@ def main():
     with client.open(request, timeout=60) as response:
         result = response.read().decode()
     # Script Console can return HTTP 200 even when the Groovy script fails.
-    if "Configured Group17-pull-requests" not in result:
+    expected = "Configured Group17-branch-events" if args.branch_events else "Configured Group17-pull-requests"
+    if expected not in result:
         diagnostics = [line for line in result.splitlines()
                        if re.match(r"^(?:[\w.$]+(?:Exception|Error):|startup failed:)", line)]
         details = diagnostics[0][:300] if diagnostics else "Inspect the administrator console."
-        raise RuntimeError("Jenkins PR configuration failed. " + details)
+        raise RuntimeError("Jenkins webhook configuration failed. " + details)
     print(result)
     print(f"Webhook secret stored in the private deployment state: {secret_file}")
 

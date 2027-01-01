@@ -83,7 +83,7 @@ The fixture runs in a newly created schema called `qa_g17_student_id_lowercase`.
 }
 ```
 
-Individual jobs run the fixed member tag. Group17-dev and Group17-main run the integrated suites for their corresponding branches. Group17-reviewed-pr is a maintainer-only manual job that requires the reviewed merge SHA and PR number. The group build records missing fixtures or manifests as an incomplete coverage failure. Polling starts after a job has had an initial checkout.
+Individual jobs run the fixed member tag. Group17-dev and Group17-main run the integrated suites for their corresponding branches. Group17-reviewed-pr is a maintainer-only manual job that requires the reviewed merge SHA and PR number. The group build records missing fixtures or manifests as an incomplete coverage failure.
 
 ## Automatic pull request builds (GitHub App and webhook)
 
@@ -105,7 +105,17 @@ Add the App credential in Jenkins as kind GitHub App with its App ID and a Jenki
 python ci/jenkins/configure_pr.py --state ../output/aws-lab-state --app-credential-id group17-github-app
 ```
 
-Scan the multibranch folder initially. Open or update an eligible PR and verify that GitHub reports a successful webhook delivery, a PR child job appears, Jenkins publishes Allure results, and GitHub receives the corresponding commit status. Existing member and integration jobs continue to poll GitHub.
+Scan the multibranch folder initially. Open or update an eligible PR and verify that GitHub reports a successful webhook delivery, a PR child job appears, Jenkins publishes Allure results, and GitHub receives the corresponding commit status.
+
+## Automatic member and integration builds
+
+After installing the App and configuring the signed webhook above, configure the push-event Multibranch Pipeline from a reviewed infrastructure commit:
+
+```powershell
+python ci/jenkins/configure_pr.py --state ../output/aws-lab-state --app-credential-id group17-github-app --branch-events
+```
+
+Scan `Group17-branch-events` once to discover the eight enrolled branches. Initial indexing is suppressed for test dispatch. A push webhook selects the exact branch and discovered commit, then the controller-managed `branch-events.Jenkinsfile` starts the matching individual, dev or main job. The existing jobs retain their history, permissions and Allure reports. The dispatcher waits for the test result outside the shared Linux executor. Scheduled SCM polling is removed from the eight jobs. For a manual run, select Build with Parameters and leave `WEBHOOK_COMMIT` empty to test the latest branch head. The reviewed-PR job remains manually triggered.
 
 ## Closing the lab
 

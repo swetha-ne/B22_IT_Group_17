@@ -4,7 +4,6 @@ import hudson.model.Node
 import hudson.security.HudsonPrivateSecurityRealm
 import hudson.slaves.DumbSlave
 import hudson.slaves.JNLPLauncher
-import hudson.triggers.SCMTrigger
 import hudson.plugins.git.GitSCM
 import hudson.plugins.git.BranchSpec
 import hudson.plugins.git.UserRemoteConfig
@@ -12,7 +11,6 @@ import java.util.regex.Pattern
 import jenkins.model.Jenkins
 import org.jenkinsci.plugins.workflow.cps.CpsScmFlowDefinition
 import org.jenkinsci.plugins.workflow.job.WorkflowJob
-import org.jenkinsci.plugins.workflow.job.properties.PipelineTriggersJobProperty
 import com.synopsys.arc.jenkins.plugins.rolestrategy.RoleType
 import com.michelin.cio.hudson.plugins.rolestrategy.RoleBasedAuthorizationStrategy
 import com.michelin.cio.hudson.plugins.rolestrategy.Role
@@ -81,7 +79,9 @@ jobs.each { name ->
                 new StringParameterDefinition('REVIEWED_MERGE_SHA', '', 'Exact reviewed merge commit')
             ]))
         } else {
-            job.addProperty(new PipelineTriggersJobProperty([new SCMTrigger('H/5 * * * *')]))
+            job.addProperty(new ParametersDefinitionProperty([
+                new StringParameterDefinition('WEBHOOK_COMMIT', '', 'Leave empty for a manual build of the current branch head')
+            ]))
         }
         job.save()
     }

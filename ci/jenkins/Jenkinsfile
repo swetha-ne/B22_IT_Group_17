@@ -45,7 +45,7 @@ pipeline {
                         '224134R': 'feature/224134R-category-management',
                         '224222K': 'feature/224222K-plant-management',
                         '224168A': 'feature/224168A-sales-management',
-                        '224007G': 'feature/224007G-users',
+                        '224007G': 'feature/224007G-user-management',
                         '224047D': 'feature/224047D-purchases'
                     ]
                     def job = env.JOB_BASE_NAME
@@ -56,7 +56,7 @@ pipeline {
                         def source = env.CHANGE_BRANCH
                         def target = env.CHANGE_TARGET
                         // Origin-only PR discovery is also enforced on the multibranch source.
-                        def memberBranches = branches.values().toList() + ['feature/224007G-user-management']
+                        def memberBranches = branches.values().toList()
                         if (!(pr ==~ /[1-9][0-9]*/) ||
                             !((source in memberBranches && target in ['dev', 'main']) ||
                               (source == 'dev' && target == 'main'))) {
@@ -84,19 +84,31 @@ pipeline {
                     def branchName = ref.startsWith('refs/heads/') ? ref.substring('refs/heads/'.length()) : null
                     def destination = branchName ? "refs/remotes/origin/${branchName}" : "refs/remotes/origin/reviewed-pr-${params.PR_NUMBER}"
                     def branchSpec = branchName ? "*/${branchName}" : destination
+                    def eventCommit = branchName ? params.WEBHOOK_COMMIT?.trim() : null
+                    if (eventCommit && !(eventCommit ==~ /[a-f0-9]{40}/)) {
+                        error('Invalid GitHub webhook commit SHA.')
+                    }
                     dir('tests') {
                         if (env.JOB_NAME.startsWith('Group17-pull-requests/')) {
                             // GitHub Branch Source selects the discovered PR merge revision.
                             checkout scm
                         } else {
-                            checkout([$class: 'GitSCM',
-                                branches: [[name: branchSpec]],
+                            checkout(scm: [$class: 'GitSCM',
+                                branches: [[name: eventCommit ?: branchSpec]],
                                 userRemoteConfigs: [[url: env.QA_REPOSITORY,
                                     refspec: "+${ref}:${destination}"]],
-                                extensions: [[$class: 'CloneOption', honorRefspec: true, shallow: true, depth: 1]]])
+                                extensions: [[$class: 'CloneOption', honorRefspec: true, shallow: !eventCommit, depth: eventCommit ? 0 : 1]]], poll: false)
+                            if (eventCommit) {
+                                withEnv(["EVENT_COMMIT=${eventCommit}", "EVENT_BRANCH_REF=${destination}"]) {
+                                    sh 'git merge-base --is-ancestor "$EVENT_COMMIT" "$EVENT_BRANCH_REF"'
+                                }
+                            }
                         }
                     }
                     env.TEST_COMMIT = sh(returnStdout: true, script: 'git -C tests rev-parse HEAD').trim()
+                    if (eventCommit && env.TEST_COMMIT != eventCommit) {
+                        error('Checked-out commit differs from the discovered webhook revision.')
+                    }
                     if (job == 'Group17-reviewed-pr' && env.TEST_COMMIT != params.REVIEWED_MERGE_SHA.trim()) {
                         error('The pull request changed since review.')
                     }
