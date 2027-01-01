@@ -84,6 +84,13 @@ public final class PurchasesDataSteps {
                 new PurchasesScenarioState.PlantRecord(existing.id(), existing.name(), existing.categoryId(), newPrice, currentQty));
     }
 
+    @Given("the Admin records the baseline dashboard sales summary")
+    public void adminRecordsBaselineSalesSummary() {
+        var json = state.admin().getDashboardSummary().then().statusCode(200).extract().jsonPath();
+        state.recordedTotalSales = json.getInt("data.sales.total");
+        state.recordedTotalRevenue = new BigDecimal(json.getString("data.sales.revenue"));
+    }
+
     @Given("the dashboard fixture contains these categories:")
     public void dashboardFixtureCategories(DataTable table) {
         for (Map<String, String> row : table.asMaps()) {

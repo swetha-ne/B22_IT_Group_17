@@ -187,4 +187,116 @@ public final class PurchasesApiSteps {
                 () -> assertEquals(0, actualStock, "Expected final unit stock to drop to 0"),
                 () -> assertEquals(1L, salesForPlant, "Expected exactly 1 purchase record created across both buyers"));
     }
+
+    @When("the buyer requests their purchase history")
+    public void requestPurchaseHistory() {
+        state.response = state.client().listMyPurchases(Map.of("page", 1, "size", 20));
+    }
+
+    @When("the buyer requests their purchase history sorted by {string} in {string} order")
+    public void requestPurchaseHistorySorted(String sortBy, String sortDir) {
+        state.response = state.client().listMyPurchases(Map.of("sortBy", sortBy, "sortDir", sortDir));
+    }
+
+    @When("the buyer requests the Admin dashboard summary")
+    public void buyerRequestsDashboardSummary() {
+        state.response = state.client().getDashboardSummary();
+    }
+
+    @When("the Admin requests the Admin dashboard summary")
+    public void adminRequestsDashboardSummary() {
+        state.response = state.admin().getDashboardSummary();
+    }
+
+    @Then("the purchase history lists only the primary buyer's purchase of {string} and excludes {string}")
+    public void verifyBuyerPurchaseIsolation(String expectedPlant, String excludedPlant) {
+        List<Map<String, Object>> rows = state.response.jsonPath().getList("data.content");
+        List<String> plantNames = rows.stream().map(r -> (String) r.get("plantName")).toList();
+        assertAll(
+                () -> assertEquals(List.of(expectedPlant), plantNames,
+                        () -> "Expected only primary buyer's purchase [" + expectedPlant + "] but got " + plantNames),
+                () -> assertFalse(plantNames.contains(excludedPlant),
+                        () -> "Another customer's purchase (" + excludedPlant + ") leaked into purchase history: " + plantNames));
+    }
+
+    @Then("the purchase history shows total {bigdecimal} before total {bigdecimal}")
+    public void verifyPurchaseHistorySortedTotals(BigDecimal firstTotal, BigDecimal secondTotal) {
+        List<Map<String, Object>> rows = state.response.jsonPath().getList("data.content");
+        List<BigDecimal> totals = rows.stream()
+                .map(r -> new BigDecimal(String.valueOf(r.get("totalPrice"))))
+                .toList();
+        assertAll(
+                () -> assertEquals(2, totals.size(), () -> "Expected 2 purchases, got " + totals),
+                () -> assertEquals(0, firstTotal.compareTo(totals.get(0)), () -> "First total: " + totals),
+                () -> assertEquals(0, secondTotal.compareTo(totals.get(1)), () -> "Second total: " + totals));
+    }
+
+    @Then("the dashboard summary reports {int} main categories and {int} sub-categories matching the category list")
+    public void verifyDashboardCategories(int expectedMain, int expectedSub) {
+        var json = state.response.jsonPath();
+        List<Map<String, Object>> categories = state.admin().allCategories();
+        long listMain = categories.stream().filter(c -> c.get("parentId") == null).count();
+        long listSub = categories.stream().filter(c -> c.get("parentId") != null).count();
+        assertAll(
+                () -> assertEquals(expectedMain, json.getInt("data.categories.mainCategories"), "summary mainCategories"),
+                () -> assertEquals(expectedSub, json.getInt("data.categories.subCategories"), "summary subCategories"),
+                () -> assertEquals(listMain, json.getLong("data.categories.mainCategories"), "matches category list main"),
+                () -> assertEquals(listSub, json.getLong("data.categories.subCategories"), "matches category list sub"));
+    }
+
+    @Then("the dashboard summary reports {int} total plants and {int} low-stock plants matching the plant list")
+    public void verifyDashboardPlants(int expectedTotal, int expectedLowStock) {
+        var json = state.response.jsonPath();
+        List<Map<String, Object>> plants = state.admin().allPlants();
+        long listTotal = plants.size();
+        long listLow = plants.stream().filter(p -> ((Number) p.get("quantity")).intValue() < 5).count();
+        assertAll(
+                () -> assertEquals(expectedTotal, json.getInt("data.plants.total"), "summary plants.total"),
+                () -> assertEquals(expectedLowStock, json.getInt("data.plants.lowStock"), "summary plants.lowStock"),
+                () -> assertEquals(listTotal, json.getLong("data.plants.total"), "matches plant list total"),
+                () -> assertEquals(listLow, json.getLong("data.plants.lowStock"), "matches plant list lowStock"));
+    }
+
+    @Then("the dashboard summary reports {int} sales and revenue {bigdecimal} matching the sales list")
+    public void verifyDashboardSales(int expectedSales, BigDecimal expectedRevenue) {
+        var json = state.response.jsonPath();
+        List<Map<String, Object>> sales = state.admin().allSales();
+        BigDecimal listRevenue = sales.stream()
+                .map(s -> new BigDecimal(String.valueOf(s.get("totalPrice"))))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal summaryRevenue = new BigDecimal(json.getString("data.sales.revenue"));
+        assertAll(
+                () -> assertEquals(expectedSales, json.getInt("data.sales.total"), "summary sales.total"),
+                () -> assertEquals(0, expectedRevenue.compareTo(summaryRevenue),
+                        () -> "summary sales.revenue expected " + expectedRevenue + " but was " + summaryRevenue),
+                () -> assertEquals(sales.size(), json.getInt("data.sales.total"), "matches sales list count"),
+                () -> assertEquals(0, listRevenue.compareTo(summaryRevenue), "matches sales list revenue sum"));
+    }
+
+    @Then("the dashboard summary reports {int} total client, {int} active client, and {int} inactive clients excluding Admin accounts")
+    public void verifyDashboardUsers(int expectedTotal, int expectedActive, int expectedInactive) {
+        var json = state.response.jsonPath();
+        List<Map<String, Object>> users = state.admin().allUsers();
+        long listActive = users.stream().filter(u -> "ACTIVE".equals(u.get("status"))).count();
+        long listInactive = users.stream().filter(u -> "INACTIVE".equals(u.get("status"))).count();
+        assertAll(
+                () -> assertEquals(expectedTotal, json.getInt("data.users.total"), "summary users.total"),
+                () -> assertEquals(expectedActive, json.getInt("data.users.active"), "summary users.active"),
+                () -> assertEquals(expectedInactive, json.getInt("data.users.inactive"), "summary users.inactive"),
+                () -> assertEquals(users.size(), json.getInt("data.users.total"), "matches Admin Users list total"),
+                () -> assertEquals(listActive, json.getLong("data.users.active"), "matches Admin Users active"),
+                () -> assertEquals(listInactive, json.getLong("data.users.inactive"), "matches Admin Users inactive"));
+    }
+
+    @Then("the dashboard summary sales figures remain {int} sales and revenue {bigdecimal} matching the baseline")
+    public void verifyDashboardHistoricalRevenue(int expectedSales, BigDecimal expectedRevenue) {
+        var json = state.response.jsonPath();
+        BigDecimal summaryRevenue = new BigDecimal(json.getString("data.sales.revenue"));
+        assertAll(
+                () -> assertEquals(expectedSales, json.getInt("data.sales.total"), "sales.total unchanged"),
+                () -> assertEquals(0, expectedRevenue.compareTo(summaryRevenue),
+                        () -> "sales.revenue expected " + expectedRevenue + " but was " + summaryRevenue),
+                () -> assertEquals(state.recordedTotalSales, json.getInt("data.sales.total"), "matches baseline count"),
+                () -> assertEquals(0, state.recordedTotalRevenue.compareTo(summaryRevenue), "matches baseline revenue"));
+    }
 }
