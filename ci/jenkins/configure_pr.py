@@ -22,13 +22,17 @@ def main():
     script_dir = Path(__file__).resolve().parent
     # Only use pipeline content from the commit actually being pinned.
     root = script_dir.parent.parent
+    git = ["git", "-c", f"safe.directory={root.as_posix()}", "-C", str(root)]
     sha = subprocess.check_output(
-        ["git", "-C", str(root), "rev-parse", "HEAD"], text=True
+        git + ["rev-parse", "HEAD"], text=True
     ).strip()
     if not re.fullmatch(r"[a-f0-9]{40}", sha):
         raise RuntimeError("Invalid reviewed commit")
     pipeline = subprocess.check_output(
-        ["git", "-C", str(root), "show", f"{sha}:ci/jenkins/Jenkinsfile"]
+        git + ["show", f"{sha}:ci/jenkins/Jenkinsfile"]
+    ).decode("utf-8")
+    configuration = subprocess.check_output(
+        git + ["show", f"{sha}:ci/jenkins/configure-pr.groovy"]
     ).decode("utf-8")
     accounts = json.loads((args.state / "jenkins-accounts.json").read_text())
     secret_file = args.state / "github-webhook-secret.txt"
@@ -50,7 +54,7 @@ def main():
         "def bindings = new groovy.json.JsonSlurper().parseText("
         f"new String('{payload}'.decodeBase64(), 'UTF-8'))\n"
         "bindings.each { key, value -> binding.setVariable(key, value) }\n"
-        + (script_dir / "configure-pr.groovy").read_text(encoding="utf-8")
+        + configuration
     )
     auth = base64.b64encode(("admin:" + accounts["admin"]).encode()).decode()
     headers = {"Authorization": f"Basic {auth}"}
@@ -70,7 +74,10 @@ def main():
         result = response.read().decode()
     # Script Console can return HTTP 200 even when the Groovy script fails.
     if "Configured Group17-pull-requests" not in result:
-        raise RuntimeError("Jenkins PR configuration failed. Inspect the administrator console.")
+        diagnostics = [line for line in result.splitlines()
+                       if re.match(r"^(?:[\w.$]+(?:Exception|Error):|startup failed:)", line)]
+        details = diagnostics[0][:300] if diagnostics else "Inspect the administrator console."
+        raise RuntimeError("Jenkins PR configuration failed. " + details)
     print(result)
     print(f"Webhook secret stored in the private deployment state: {secret_file}")
 

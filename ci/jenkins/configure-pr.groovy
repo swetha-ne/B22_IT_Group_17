@@ -10,6 +10,7 @@ import org.jenkinsci.plugins.configfiles.GlobalConfigFiles
 import org.jenkinsci.plugins.configfiles.groovy.GroovyScript
 import org.jenkinsci.plugins.github.config.GitHubPluginConfig
 import org.jenkinsci.plugins.github.config.HookSecretConfig
+import org.jenkinsci.plugins.github_branch_source.GitHubAppCredentials
 import org.jenkinsci.plugins.github_branch_source.GitHubSCMSource
 import org.jenkinsci.plugins.github_branch_source.OriginPullRequestDiscoveryTrait
 import org.jenkinsci.plugins.pipeline.multibranch.defaults.PipelineBranchDefaultsProjectFactory
@@ -26,6 +27,11 @@ def folderName = 'Group17-pull-requests'
 def scriptId = 'group17-pr-managed-jenkinsfile'
 def hookCredentialId = 'group17-github-webhook-secret'
 def store = SystemCredentialsProvider.getInstance().getStore()
+if (appCredentialId && !store.getCredentials(Domain.global()).any {
+        it.id == appCredentialId && it instanceof GitHubAppCredentials
+    }) {
+    throw new IllegalStateException('The authorized GitHub App credential must exist in the global store.')
+}
 def existing = store.getCredentials(Domain.global()).find { it.id == hookCredentialId }
 def credential = new StringCredentialsImpl(CredentialsScope.SYSTEM, hookCredentialId,
     'Group 17 GitHub webhook signature', Secret.fromString(webhookSecret))
