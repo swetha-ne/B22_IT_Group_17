@@ -57,6 +57,16 @@ Port 80 redirects ordinary requests to HTTPS and permits ACME validation. Port 4
 
 Check that anonymous job API requests return 401 or 403, member credentials can authenticate, existing job permissions hold, and the Linux agent remains online. The same host, address and disk are used. The certificate is free.
 
+### Optional custom domain
+
+If the lab uses a domain you control, create an A record for the chosen subdomain pointing to the EC2 public IPv4 address. Once it resolves, run the following through the authorized Systems Manager root session on the already configured public HTTPS host.
+
+```bash
+bash ci/jenkins/public-domain.sh jenkins.example.com EC2_PUBLIC_IPV4
+```
+
+This creates a separate hostname-based Nginx virtual host, obtains a free Let's Encrypt domain certificate, and updates Jenkins's canonical URL after verifying HTTPS. The original IP virtual host remains available. Use the subdomain in the users' browsers. At lab expiry, remove or repoint the subdomain's A record so it cannot point to a released IPv4 address.
+
 Test 224002L first. Run twice with a fresh database and review Allure evidence. Check `free -m`, `docker stats --no-stream`, `df -h` and CPU credits. If sustained swap or OOM prevents reliable execution, stop the instance, resize to t3a.large and restart it.
 
 ## Enrolling the other modules
