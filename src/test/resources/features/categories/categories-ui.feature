@@ -48,3 +48,14 @@ Feature: Admin category management in the browser
     When the Admin opens the category list
     And the Admin searches the category list for "ZzzNoHit"
     Then the category list shows "No category found" and contains no category rows
+
+  @CAT-UI-006
+  Scenario: Save a main category after trimming its three-character name
+    Given no category named "Oak" exists at the main level
+    When the Admin opens the category list
+    And the Admin clicks Add Category
+    Then the category form is open for a new category
+    When the Admin enters category name "  Oak  "
+    And the Admin saves the category form
+    Then the category list displays a success message "Category created successfully"
+    And the category table shows "Oak" as a main category
