@@ -1,0 +1,103 @@
+{
+  "caseIds": [
+    "@BPD-API-01",
+    "@BPD-API-02",
+    "@BPD-API-03",
+    "@BPD-API-04",
+    "@BPD-API-05",
+    "@BPD-API-06",
+    "@BPD-API-07",
+    "@BPD-API-08",
+    "@BPD-API-09",
+    "@BPD-API-10",
+    "@BPD-API-11",
+    "@BPD-API-12",
+    "@BPD-API-13",
+    "@BPD-API-14",
+    "@BPD-API-15",
+    "@BPD-UI-01",
+    "@BPD-UI-02",
+    "@BPD-UI-03",
+    "@BPD-UI-04",
+    "@BPD-UI-05",
+    "@BPD-UI-06",
+    "@BPD-UI-07",
+    "@BPD-UI-08",
+    "@BPD-UI-09",
+    "@BPD-UI-10",
+    "@BPD-UI-11",
+    "@BPD-UI-12",
+    "@BPD-UI-13",
+    "@BPD-UI-14",
+    "@BPD-UI-15"
+  ],
+  "requiredTags": {
+    "@BPD-API-01": ["@api"],
+    "@BPD-API-02": ["@api", "@knownBug", "@BUG-002"],
+    "@BPD-API-03": ["@api"],
+    "@BPD-API-04": ["@api"],
+    "@BPD-API-05": ["@api"],
+    "@BPD-API-06": ["@api"],
+    "@BPD-API-07": ["@api", "@knownBug", "@BUG-002"],
+    "@BPD-API-08": ["@api", "@knownBug", "@KNOWN-PURCHASES-ISOLATION"],
+    "@BPD-API-09": ["@api"],
+    "@BPD-API-10": ["@api"],
+    "@BPD-API-11": ["@api"],
+    "@BPD-API-12": ["@api"],
+    "@BPD-API-13": ["@api"],
+    "@BPD-API-14": ["@api"],
+    "@BPD-API-15": ["@api"],
+    "@BPD-UI-01": ["@ui"],
+    "@BPD-UI-02": ["@ui"],
+    "@BPD-UI-03": ["@ui"],
+    "@BPD-UI-04": ["@ui"],
+    "@BPD-UI-05": ["@ui"],
+    "@BPD-UI-06": ["@ui"],
+    "@BPD-UI-07": ["@ui"],
+    "@BPD-UI-08": ["@ui"],
+    "@BPD-UI-09": ["@ui"],
+    "@BPD-UI-10": ["@ui", "@knownBug", "@BUG-009"],
+    "@BPD-UI-11": ["@ui"],
+    "@BPD-UI-12": ["@ui"],
+    "@BPD-UI-13": ["@ui"],
+    "@BPD-UI-14": ["@ui"],
+    "@BPD-UI-15": ["@ui"]
+  },
+  "knownFailures": {
+    "@BPD-API-02": {
+      "bug": "BUG-002",
+      "step": "the Admin sales list records the buyer's purchase of \"LotusBuy\" and buy-info stock becomes 3",
+      "patterns": [
+        "Multiple Failures \\(1 failure\\)",
+        "Expected availableStock of LotusBuy after purchase to drop to 3 ==> expected: <3> but was: <5>"
+      ]
+    },
+    "@BPD-API-07": {
+      "bug": "BUG-002",
+      "step": "exactly one concurrent purchase succeeds with 201, the other gets 409 out of stock, and stock of \"FinalLily\" becomes 0",
+      "patterns": [
+        "Multiple Failures \\(4 failures\\)",
+        "Expected exactly one 201 Created response, got statuses: \\[201, 201\\] ==> expected: <1> but was: <2>",
+        "Expected final unit stock to drop to 0 ==> expected: <0> but was: <1>",
+        "Expected exactly 1 purchase record created across both buyers ==> expected: <1> but was: <2>"
+      ]
+    },
+    "@BPD-API-08": {
+      "bug": "KNOWN-PURCHASES-ISOLATION",
+      "step": "the purchase history lists only the primary buyer's purchase of \"IsolLily\" and excludes \"IsolMint\"",
+      "patterns": [
+        "Multiple Failures \\(2 failures\\)",
+        "Expected only primary buyer's purchase \\[IsolLily\\]",
+        "Another customer's purchase \\(IsolMint\\) leaked into purchase history"
+      ]
+    },
+    "@BPD-UI-10": {
+      "bug": "BUG-009",
+      "step": "the My Purchases row for \"Fern\" shows quantity \"2\", unit price \"7.50\", total \"15.00\", and the purchase date in Sri Lanka time",
+      "patterns": [
+        "Multiple Failures \\(1 failure\\)",
+        "Purchase date should display in Sri Lanka time \\(UTC\\+05:30\\), not UTC ==> expected: <.+> but was: <.+>"
+      ]
+    }
+  }
+}
