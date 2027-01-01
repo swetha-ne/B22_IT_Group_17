@@ -116,3 +116,13 @@ Feature: Admin category management in the browser
     And the Admin cancels the category form
     Then the category list is displayed
     And the category row for "Jade" now shows "Jade"
+
+  @CAT-UI-013
+  Scenario: Keep the category when cancelling deletion
+    Given these main categories exist in order: "Lotus"
+    When the Admin opens the category list
+    And the Admin clicks Delete for category "Lotus"
+    Then the category delete dialog names "Lotus"
+    When the Admin cancels the category deletion
+    Then the category deletion dialog closes
+    And the category row for "Lotus" now shows "Lotus"
