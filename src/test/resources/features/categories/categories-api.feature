@@ -112,3 +112,11 @@ Feature: Admin category management API
     Then the category API returns 200 with success true and message "Category deleted successfully"
     And the category response omits the data field
     And the category API returns 404 with "Category not found" for the old ID of "Bamboo"
+
+  @CAT-API-014
+  Scenario: Report the singular dependency when a category has one child
+    Given these main categories exist in order: "Indoor"
+    And the category "Cactus" exists under "Indoor"
+    When the Admin deletes category "Indoor" through the API
+    Then the category API returns 409 with success false and message "Category cannot be deleted because it has 1 sub-category."
+    And category "Indoor" is stored as "Indoor" with no parent
