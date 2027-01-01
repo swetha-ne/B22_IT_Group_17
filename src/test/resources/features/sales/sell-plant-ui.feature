@@ -1,4 +1,4 @@
-@224168A @sales @ui
+@224168A @sales @ui @allure.label.owner:224168A
 Feature: Sell Plant page
   The Admin sells plants from the stock (SRS 6.5.2).
 
@@ -20,14 +20,14 @@ Feature: Sell Plant page
       | Peace Lily  | 3     |
       | Red Rose    | 10    |
 
-  @TC-SALES-UI-08 @smoke
+  @TC-SALES-UI-08 @TC-SALES-UI-08-1 @smoke
   Scenario: A new sale is shown first on the Sales page
     Given a plant priced 12.50 with 10 in stock
     When the Admin sells "2" of the plant on the Sell Plant page
     Then the Sales page shows the message "Sale completed successfully"
     And the newest sale listed is 2 of the plant for "25.00" to "Admin"
 
-  @TC-SALES-UI-08
+  @TC-SALES-UI-08 @TC-SALES-UI-08-2
   Scenario: A new sale reduces the stock in the Plant list
     Given a plant priced 12.50 with 10 in stock
     And the Admin sells "2" of the plant on the Sell Plant page
@@ -47,10 +47,14 @@ Feature: Sell Plant page
       | reason              | price | stock | quantity | error                           |
       | more than the stock | 8.00  | 3     | 4        | Only 3 items available in stock |
 
-    @TC-SALES-UI-10
+    @TC-SALES-UI-10 @TC-SALES-UI-10-1
     Examples:
       | reason    | price | stock | quantity | error                           |
       | zero      | 12.50 | 10    | 0        | Quantity must be greater than 0 |
+
+    @TC-SALES-UI-10 @TC-SALES-UI-10-2
+    Examples:
+      | reason    | price | stock | quantity | error                           |
       | a decimal | 12.50 | 10    | 1.5      | Quantity must be a whole number |
 
   @TC-SALES-UI-11

@@ -1,4 +1,4 @@
-@224168A @sales @api
+@224168A @sales @api @allure.label.owner:224168A
 Feature: Sales list API
   The Admin lists, searches and filters sales, and sees which plants can be sold (SRS 6.5).
 
@@ -13,7 +13,6 @@ Feature: Sales list API
     Then page 1 of the sales list shows up to 10 sales
     And the newest sales are listed first
 
-  @TC-SALES-API-10
   Scenario Outline: Searching for "<text>" finds the Admin's sales
     Given a plant priced 12.50 with 10 in stock
     And the Admin sells 1 of the plant
@@ -21,12 +20,16 @@ Feature: Sales list API
     When the Admin searches the sales for "<text>"
     Then every Admin sale is listed and no Client purchase
 
+    @TC-SALES-API-10 @TC-SALES-API-10-1
     Examples:
       | text  |
       | admin |
+
+    @TC-SALES-API-10 @TC-SALES-API-10-2
+    Examples:
+      | text  |
       | ADMIN |
 
-  @TC-SALES-API-11
   Scenario Outline: Customer type <type> lists the sales of <customers>
     Given a plant priced 12.50 with 10 in stock
     And the Admin sells 1 of the plant
@@ -34,23 +37,32 @@ Feature: Sales list API
     When the Admin filters the sales by customer type "<type>"
     Then the sales of these customers are listed: "<customers>"
 
+    @TC-SALES-API-11 @TC-SALES-API-11-1
     Examples:
       | type   | customers        |
       | CLIENT | Client           |
+
+    @TC-SALES-API-11 @TC-SALES-API-11-2
+    Examples:
+      | type   | customers        |
       | ADMIN  | Admin            |
+
+    @TC-SALES-API-11 @TC-SALES-API-11-3
+    Examples:
+      | type   | customers        |
       | ALL    | Client and Admin |
 
-  @TC-SALES-API-11
+  @TC-SALES-API-11 @TC-SALES-API-11-4
   Scenario: An unknown customer type is refused
     When the Admin filters the sales by customer type "VIP"
     Then the request is refused with status 400
 
-  @TC-SALES-API-12
+  @TC-SALES-API-12 @TC-SALES-API-12-1
   Scenario: A From date after the To date is refused
     When the Admin filters the sales from "2026-12-01" to "2026-11-01"
     Then the request is refused with status 400 and message "soldFrom must be on or before soldTo"
 
-  @TC-SALES-API-12
+  @TC-SALES-API-12 @TC-SALES-API-12-2
   Scenario: The same From and To date lists the sales of that day
     Given a plant priced 12.50 with 10 in stock
     And the Admin sells 1 of the plant
@@ -82,7 +94,7 @@ Feature: Sales list API
       | 12.50      | 25.00       |
 
   # Known defect: the app answers 500 for 29 February.
-  @TC-SALES-API-16 @BUG-015
+  @TC-SALES-API-16 @BUG-015 @knownBug
   Scenario: Sales can be filtered by a leap day
     When the Admin filters the sales from "2024-02-29" to "2024-02-29"
     Then the sales list is empty

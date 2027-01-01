@@ -1,11 +1,11 @@
-@224168A @sales @ui
+@224168A @sales @ui @allure.label.owner:224168A
 Feature: Sales list page
   The Admin views, searches, filters and sorts all sales (SRS 6.5.1).
 
   Background:
     Given I browse as an Admin
 
-  @TC-SALES-UI-01 @smoke
+  @TC-SALES-UI-01 @TC-SALES-UI-01-1 @smoke
   Scenario: The Sales page shows the details of each sale
     Given these sales exist:
       | plant       | price | quantity | customer |
@@ -25,7 +25,7 @@ Feature: Sales list page
       | Red Rose    | 2        | 25.00       | Admin    |
     And each sale shows when it was sold, in Sri Lanka time
 
-  @TC-SALES-UI-01
+  @TC-SALES-UI-01 @TC-SALES-UI-01-2
   Scenario: The Admin can sell and delete from the Sales page
     Given these sales exist:
       | plant       | price | quantity | customer |
@@ -36,14 +36,14 @@ Feature: Sales list page
     And the "Sell Plant" button is shown
     And "Sales" is highlighted in the menu
 
-  @TC-SALES-UI-02
+  @TC-SALES-UI-02 @TC-SALES-UI-02-1
   Scenario: The first page shows the 10 newest sales
     Given a plant priced 20.00 with 50 in stock
     And the Admin sells 1 of the plant 12 times
     When the Admin opens the Sales page
     Then the Sales page lists the newest 10 sales, newest first
 
-  @TC-SALES-UI-02
+  @TC-SALES-UI-02 @TC-SALES-UI-02-2
   Scenario: The second page shows the remaining sales
     Given a plant priced 20.00 with 50 in stock
     And the Admin sells 1 of the plant 12 times
@@ -51,7 +51,7 @@ Feature: Sales list page
     When the Admin goes to page 2 of the Sales page
     Then the Sales page lists the oldest 2 sales
 
-  @TC-SALES-UI-03
+  @TC-SALES-UI-03 @TC-SALES-UI-03-1
   Scenario: Part of a plant name in capital letters finds its sales
     Given these sales exist:
       | plant       | price | quantity | customer |
@@ -63,7 +63,7 @@ Feature: Sales list page
       | plant       | quantity | total price | customer |
       | Red Rose    | 2        | 25.00       | Admin    |
 
-  @TC-SALES-UI-03
+  @TC-SALES-UI-03 @TC-SALES-UI-03-2
   Scenario: Searching for "admin" finds only Admin sales
     Given these sales exist:
       | plant       | price | quantity | customer |
@@ -73,13 +73,13 @@ Feature: Sales list page
     When the Admin searches the Sales page for "admin"
     Then the Sales page lists only Admin sales
 
-  @TC-SALES-UI-03
+  @TC-SALES-UI-03 @TC-SALES-UI-03-3
   Scenario: A search without a match shows a message
     Given the Admin opens the Sales page
     When the Admin searches the Sales page for "zzzz"
     Then the Sales page shows "No sales found" and no sales
 
-  @TC-SALES-UI-04
+  @TC-SALES-UI-04 @TC-SALES-UI-04-1
   Scenario: All customer types are shown at first
     Given these sales exist:
       | plant       | price | quantity | customer |
@@ -92,7 +92,6 @@ Feature: Sales list page
       | Boston Fern | 1        | 20.00       | Client   |
       | Red Rose    | 2        | 25.00       | Admin    |
 
-  @TC-SALES-UI-04
   Scenario Outline: Customer type <type> shows only sales to <customer>
     Given these sales exist:
       | plant       | price | quantity | customer |
@@ -104,12 +103,17 @@ Feature: Sales list page
       | plant       | quantity | total price | customer |
       | <plant>     | <quantity> | <total>  | <customer> |
 
+    @TC-SALES-UI-04 @TC-SALES-UI-04-2
     Examples:
       | type   | plant       | quantity | total | customer |
       | Client | Boston Fern | 1        | 20.00 | Client   |
+
+    @TC-SALES-UI-04 @TC-SALES-UI-04-3
+    Examples:
+      | type   | plant       | quantity | total | customer |
       | Admin  | Red Rose    | 2        | 25.00 | Admin    |
 
-  @TC-SALES-UI-04
+  @TC-SALES-UI-04 @TC-SALES-UI-04-4
   Scenario: Choosing All again shows every sale
     Given these sales exist:
       | plant       | price | quantity | customer |
@@ -123,7 +127,7 @@ Feature: Sales list page
       | Boston Fern | 1        | 20.00       | Client   |
       | Red Rose    | 2        | 25.00       | Admin    |
 
-  @TC-SALES-UI-05
+  @TC-SALES-UI-05 @TC-SALES-UI-05-1
   Scenario: Filtering by today shows today's sales
     Given these sales exist:
       | plant       | price | quantity | customer |
@@ -136,7 +140,7 @@ Feature: Sales list page
       | Boston Fern | 1        | 20.00       | Client   |
       | Red Rose    | 2        | 25.00       | Admin    |
 
-  @TC-SALES-UI-05
+  @TC-SALES-UI-05 @TC-SALES-UI-05-2
   Scenario: Filtering by tomorrow shows no sales
     Given these sales exist:
       | plant       | price | quantity | customer |
@@ -146,7 +150,7 @@ Feature: Sales list page
     When the Admin selects sold dates from "tomorrow" to "tomorrow"
     Then the Sales page shows "No sales found" and no sales
 
-  @TC-SALES-UI-05
+  @TC-SALES-UI-05 @TC-SALES-UI-05-3
   Scenario: A Sold from date after the Sold to date is refused
     Given these sales exist:
       | plant       | price | quantity | customer |
@@ -160,7 +164,6 @@ Feature: Sales list page
       | Boston Fern | 1        | 20.00       | Client   |
       | Red Rose    | 2        | 25.00       | Admin    |
 
-  @TC-SALES-UI-06
   Scenario Outline: Sales can be sorted by total price in <direction> order
     Given these sales exist:
       | plant       | price | quantity | customer |
@@ -171,7 +174,12 @@ Feature: Sales list page
     When the Admin sorts the sales by "Total price" in <direction> order
     Then the total prices are listed as "<totals>"
 
+    @TC-SALES-UI-06 @TC-SALES-UI-06-1
     Examples:
       | direction  | totals               |
       | ascending  | 20.00, 25.00, 100.00 |
+
+    @TC-SALES-UI-06 @TC-SALES-UI-06-2
+    Examples:
+      | direction  | totals               |
       | descending | 100.00, 25.00, 20.00 |
