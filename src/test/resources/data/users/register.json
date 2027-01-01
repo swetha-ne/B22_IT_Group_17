@@ -1,0 +1,15 @@
+{
+  "M5_API_10": {"fullName": "Nimal Perera", "email": "nimal_{id}@test.com", "username": "nimal_{id}", "password": "Nimal@123", "confirmPassword": "Nimal@123"},
+  "M5_API_11": {"fullName": "", "email": "", "username": "", "password": "", "confirmPassword": ""},
+  "M5_API_12": {"fullName": "ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXY", "email": "len_{id}@test.com", "username": "abcdefghijklmnopqrstu", "password": "Abcdefghijklmnopq1rst", "confirmPassword": "Abcdefghijklmnopq1rst"},
+  "M5_API_13": {"fullName": "Kamal Silva", "email": "kamal@test", "username": "kamal-01", "password": "kamal1234", "confirmPassword": "kamal1234"},
+  "M5_API_14": {"fullName": "Dup Tester", "email": "DUP_{id}@TEST.COM", "username": "DUP_{id}", "password": "Dup@1234", "confirmPassword": "Dup@1234"},
+  "M5_API_15": {"fullName": "Role Tester", "email": "role_{id}@test.com", "username": "role_{id}", "password": "Role@1234", "confirmPassword": "Role@1234", "role": "ADMIN", "status": "INACTIVE"},
+  "M5_API_16": {"fullName": "New Person", "email": "resv_{id}@test.com", "username": "resv_{id}", "password": "Resv@1234", "confirmPassword": "Resv@1234"},
+  "M5_UI_10": {"fullName": "Nimal Perera", "email": "nimal_{id}@test.com", "username": "nimal_{id}", "password": "Nimal@123", "confirmPassword": "Nimal@123"},
+  "M5_UI_11": {"fullName": "", "email": "", "username": "", "password": "", "confirmPassword": ""},
+  "M5_UI_12": {"fullName": "A", "email": "len_{id}@test.com", "username": "abc", "password": "Abcdef1", "confirmPassword": "Abcdef1"},
+  "M5_UI_13": {"fullName": "Kamal Silva", "email": "kamal@test", "username": "kamal-01", "password": "kamal1234", "confirmPassword": "kamal1234"},
+  "M5_UI_14": {"fullName": "Kamal Silva", "email": "kamal_{id}@test.com", "username": "kamal_{id}", "password": "Kamal@123", "confirmPassword": "Kamal@124"},
+  "M5_UI_15": {"fullName": "Dup Tester", "email": "DUP_{id}@TEST.COM", "username": "DUP_{id}", "password": "Dup@1234", "confirmPassword": "Dup@1234"}
+}
