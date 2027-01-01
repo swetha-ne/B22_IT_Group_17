@@ -9,7 +9,8 @@ import java.io.IOException;
 import java.util.*;
 import java.util.stream.StreamSupport;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static group17.steps.catalog.CatalogChecks.checkCondition;
+import static group17.steps.catalog.CatalogChecks.checkEqual;
 
 public final class CatalogApiSteps {
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -31,13 +32,14 @@ public final class CatalogApiSteps {
 
     @Then("the API returns {int}, {word} and {string}")
     public void envelope(int status, String success, String message) throws IOException {
-        assertEquals(status, response.statusCode());
+        checkEqual(status, response.statusCode(), "HTTP status");
         JsonNode body = JSON.readTree(response.asByteArray());
-        assertEquals(JSON.valueToTree(Boolean.parseBoolean(success)), body.get("success"));
+        checkEqual(JSON.valueToTree(Boolean.parseBoolean(success)), body.get("success"), "Response success flag");
         if (message.equals("<nonempty>")) {
-            assertTrue(body.path("message").isTextual() && !body.path("message").asText().isBlank());
+            checkCondition(body.path("message").isTextual() && !body.path("message").asText().isBlank(),
+                    "Response message must be a nonempty string");
         } else {
-            assertEquals(message, body.path("message").textValue());
+            checkEqual(message, body.path("message").textValue(), "Response message");
         }
         data = body.get("data");
     }
@@ -46,10 +48,11 @@ public final class CatalogApiSteps {
     public void plants(String names) {
         List<String> expected = List.of(names.split(","));
         JsonNode content = data.required("content");
-        assertEquals(expected, StreamSupport.stream(content.spliterator(), false)
-                .map(row -> row.required("name").textValue()).toList());
+        checkEqual(expected, StreamSupport.stream(content.spliterator(), false)
+                .map(row -> row.required("name").textValue()).toList(), "Catalog plant names in order");
         for (int i = 0; i < expected.size(); i++) {
-            assertEquals(BY_ID.indexOf(expected.get(i)) + 1, content.get(i).required("id").intValue());
+            checkEqual(BY_ID.indexOf(expected.get(i)) + 1, content.get(i).required("id").intValue(),
+                    "Plant ID for " + expected.get(i));
         }
     }
 
@@ -59,7 +62,7 @@ public final class CatalogApiSteps {
     }
 
     private static void fields(JsonNode row, Map<String, ?> expected) {
-        expected.forEach((key, value) -> assertEquals(JSON.valueToTree(value), row.get(key), key));
+        expected.forEach((key, value) -> checkEqual(JSON.valueToTree(value), row.get(key), key));
     }
 
     private static void stock(JsonNode row, int units) {
@@ -68,7 +71,8 @@ public final class CatalogApiSteps {
         String label = units == 0 ? "Out of Stock" : low ? "Only " + units + " left" : "In Stock";
         fields(row, Map.of("stockStatus",status, "stockLabel",label, "canBuy",units > 0));
         if (low) fields(row, Map.of("availableQuantity", units));
-        else assertFalse(row.hasNonNull("availableQuantity"), row.path("name").asText());
+        else checkCondition(!row.hasNonNull("availableQuantity"),
+                "Unexpected availableQuantity for " + row.path("name").asText());
     }
 
     @Then("every fixture plant has its specified public stock fields")
@@ -79,29 +83,29 @@ public final class CatalogApiSteps {
             int index = row.required("id").intValue() - 1;
             String name = BY_ID.get(index);
             fields(row, Map.of("name",name));
-            assertTrue(seen.add(name), "Duplicate plant " + name);
+            checkCondition(seen.add(name), "Duplicate plant " + name);
             stock(row, units.get(index));
         }
-        assertEquals(Set.copyOf(BY_ID), seen);
+        checkEqual(Set.copyOf(BY_ID), seen, "Catalog fixture plants");
     }
 
     @Then("Cedar has the submitted identity, price, category and stock fields")
     public void cedar() {
         fields(data, Map.of("id",11, "name","Cedar", "categoryId",4, "categoryName","Vines",
                 "parentCategoryName","Indoor", "categoryPath","Indoor > Vines"));
-        assertEquals(3.25, data.required("price").doubleValue());
+        checkEqual(3.25, data.required("price").doubleValue(), "Cedar price");
         stock(data, 4);
     }
 
     @Then("the public hierarchy matches the fixture in order")
     public void hierarchy() {
-        assertEquals(2, data.size());
+        checkEqual(2, data.size(), "Number of main categories");
         fields(data.get(0), Map.of("id",2, "name","Indoor"));
         fields(data.get(1), Map.of("id",1, "name","Outdoor"));
         JsonNode indoor = data.get(0).required("subCategories");
         JsonNode outdoor = data.get(1).required("subCategories");
-        assertEquals(2, indoor.size());
-        assertEquals(1, outdoor.size());
+        checkEqual(2, indoor.size(), "Number of indoor subcategories");
+        checkEqual(1, outdoor.size(), "Number of outdoor subcategories");
         fields(indoor.get(0), Map.of("id",5, "name","Ferns"));
         fields(indoor.get(1), Map.of("id",4, "name","Vines"));
         fields(outdoor.get(0), Map.of("id",3, "name","Herbs"));
@@ -109,18 +113,18 @@ public final class CatalogApiSteps {
 
     @Then("the main options have the submitted identities and parents")
     public void mainOptions() {
-        assertEquals(2, data.size());
+        checkEqual(2, data.size(), "Number of main category options");
         fields(data.get(0), Map.of("id",2, "name","Indoor"));
         fields(data.get(1), Map.of("id",1, "name","Outdoor"));
         for (JsonNode row : data) {
-            assertTrue(row.required("parentId").isNull());
-            assertTrue(row.required("parentName").isNull());
+            checkCondition(row.required("parentId").isNull(), "Main category parentId must be null");
+            checkCondition(row.required("parentName").isNull(), "Main category parentName must be null");
         }
     }
 
     @Then("the sub options have the submitted identities and parents")
     public void subOptions() {
-        assertEquals(3, data.size());
+        checkEqual(3, data.size(), "Number of subcategory options");
         fields(data.get(0), Map.of("id",5, "name","Ferns", "parentId",2, "parentName","Indoor"));
         fields(data.get(1), Map.of("id",4, "name","Vines", "parentId",2, "parentName","Indoor"));
         fields(data.get(2), Map.of("id",3, "name","Herbs", "parentId",1, "parentName","Outdoor"));
@@ -131,10 +135,10 @@ public final class CatalogApiSteps {
         JsonNode body = JSON.readTree(response.asByteArray());
         String observed = "HTTP " + response.statusCode() + ", success=" + body.get("success")
                 + ", message=" + body.path("message").asText();
-        assertEquals(200, response.statusCode(), observed);
-        assertEquals(JSON.valueToTree(true), body.get("success"));
+        checkEqual(200, response.statusCode(), observed);
+        checkEqual(JSON.valueToTree(true), body.get("success"), "Response success flag");
         JsonNode items = body.required("data").required("content");
-        assertTrue(items.isArray() && items.isEmpty(), "Expected an empty content array");
+        checkCondition(items.isArray() && items.isEmpty(), "Expected an empty content array");
     }
 
     @When("the client submits a zero quantity for Cedar")
@@ -143,8 +147,8 @@ public final class CatalogApiSteps {
     @Then("the API rejects the quantity with {string}")
     public void invalidQuantity(String expected) throws IOException {
         JsonNode body = JSON.readTree(response.asByteArray());
-        assertEquals(400, response.statusCode());
-        assertEquals(JSON.valueToTree(false), body.get("success"));
-        assertEquals(expected, body.path("errors").path("quantity").asText(), body.toString());
+        checkEqual(400, response.statusCode(), "HTTP status");
+        checkEqual(JSON.valueToTree(false), body.get("success"), "Response success flag");
+        checkEqual(expected, body.path("errors").path("quantity").asText(), body.toString());
     }
 }
