@@ -59,3 +59,12 @@ Feature: Admin category management API
     Then the category API returns 409 with success false and message "Validation failed"
     And the category API field "name" has error "Category name already exists"
     And the stored category count is unchanged
+
+  @CAT-API-008 @BUG-003
+  Scenario: Reject a JSON number as a category name
+    Given no category named "123" exists at the main level
+    And the Admin records the category count
+    When the Admin submits JSON number 123 as the category name
+    Then the category API returns 400 with success false and message "Validation failed"
+    And the category API reports an error for field "name"
+    And the stored category count is unchanged
