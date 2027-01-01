@@ -56,11 +56,10 @@ public final class SalesPage extends BasePage {
         visible(LOADED);
     }
 
-    /** The first click on a column sorts it ascending, and the second descending (SRS 2.4). */
-    public void sortBy(String column, String direction) {
+    /** Clicks a column once. The first click sorts it ascending, and the next one descending (SRS 2.4). */
+    public void clickColumn(String column) {
         By header = By.xpath("//table[@id='sales-table']//th[normalize-space()='" + column + "']/button");
-        int clicks = direction.equals("descending") ? 2 : 1;
-        for (int i = 0; i < clicks; i++) reload(() -> driver.findElement(header).click());
+        reload(() -> driver.findElement(header).click());
     }
 
     public void goToPage(int page) {

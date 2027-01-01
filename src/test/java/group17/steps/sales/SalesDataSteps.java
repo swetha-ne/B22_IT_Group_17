@@ -41,7 +41,7 @@ public final class SalesDataSteps {
     public void sellTimes(int quantity, int times) {
         for (int i = 0; i < times; i++) {
             context.sell("Admin", quantity);
-            if (context.saleId == null) throw new IllegalStateException("Sale refused: " + context.response.asString());
+            if (context.response.statusCode() != 201) throw new IllegalStateException("Sale refused: " + context.response.asString());
         }
     }
 

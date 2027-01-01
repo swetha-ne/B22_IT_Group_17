@@ -2,18 +2,10 @@
 Feature: Access to the Sales pages
   Only an Admin who is logged in can open the Sales pages (SRS 3.4).
 
-  Scenario Outline: A visitor who opens <page> is sent to the Admin login page
+  @TC-SALES-UI-14
+  Scenario: A visitor who opens a Sales page is sent to the Admin login page
     Given I browse as a Guest
-    When the visitor opens "<page>"
-    Then the visitor is sent to "/admin/login"
+    When the visitor opens "/admin/sales"
+    And the visitor opens "/admin/sales/new"
+    Then the visitor is sent to "/admin/login" each time
     And no sales are shown
-
-    @TC-SALES-UI-14 @TC-SALES-UI-14-1
-    Examples:
-      | page             |
-      | /admin/sales     |
-
-    @TC-SALES-UI-14 @TC-SALES-UI-14-2
-    Examples:
-      | page             |
-      | /admin/sales/new |

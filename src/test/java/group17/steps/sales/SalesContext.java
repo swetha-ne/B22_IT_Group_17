@@ -33,7 +33,10 @@ public final class SalesContext {
     String plantName;
     BigDecimal unitPrice;
     int soldQuantity;
+
+    // The last answer of the API, and every refused request in the order it was sent.
     Response response;
+    final List<Response> refusals = new ArrayList<>();
 
     // The newest sale or purchase, then the Admin's sales in the order they were made.
     Long saleId;
@@ -59,16 +62,25 @@ public final class SalesContext {
         return setup;
     }
 
-    void sell(String role, int quantity) {
-        soldQuantity = quantity;
-        response = sales(role).sell(plantId, quantity);
-        saleId = response.statusCode() == 201 ? body().at("/data/id").asLong() : null;
-        if (saleId != null) adminSaleIds.add(saleId);
+    void receive(Response answer) {
+        response = answer;
+        if (answer.statusCode() >= 400) refusals.add(answer);
     }
 
-    JsonNode body() {
+    void sell(String role, int quantity) {
+        soldQuantity = quantity;
+        receive(sales(role).sell(plantId, quantity));
+        if (response.statusCode() == 201) {
+            saleId = body().at("/data/id").asLong();
+            adminSaleIds.add(saleId);
+        }
+    }
+
+    JsonNode body() { return body(response); }
+
+    static JsonNode body(Response answer) {
         try {
-            return JSON.readTree(response.asByteArray());
+            return JSON.readTree(answer.asByteArray());
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

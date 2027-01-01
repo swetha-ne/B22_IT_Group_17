@@ -2,6 +2,7 @@ package group17.steps.sales;
 
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -12,12 +13,12 @@ public final class SalesAccessSteps {
     public SalesAccessSteps(SalesContext context) { this.context = context; }
 
     @When("someone with an invalid token lists the sales")
-    public void invalidToken() { context.response = context.sales("Guest").listWithToken("invalid.token.value"); }
+    public void invalidToken() { context.receive(context.sales("Guest").listWithToken("invalid.token.value")); }
 
-    @Then("the sale is still recorded")
+    @Then("the Admin's sale is still the only sale of the plant")
     public void stillRecorded() {
-        assertTrue(context.admin().saleIds(context.plantId, context.plantName).contains(context.saleId),
-                "Sale " + context.saleId + " is missing");
+        assertEquals(List.of(context.saleId), context.admin().saleIds(context.plantId, context.plantName),
+                "Sale IDs of " + context.plantName);
     }
 
     @Then("the purchase is no longer in the Client's purchases")

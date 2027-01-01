@@ -1,7 +1,9 @@
 package group17.steps.sales;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import group17.pages.sales.SellPlantPage;
 import java.math.BigDecimal;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -20,4 +22,11 @@ final class SalesChecks {
         assertTrue(actual.isNumber() && expected.compareTo(actual.decimalValue()) == 0,
                 "Expected " + expected + " but was " + actual);
     }
+
+    static void plantListStock(SalesContext context, SellPlantPage page, int stock) {
+        assertEquals(List.of(label(context.plantName, String.valueOf(stock))), page.plantsWith(context.plantName));
+    }
+
+    /** How the Plant list shows a plant (SRS 6.5.2). */
+    static String label(String plant, String stock) { return plant + " (Stock: " + stock + ")"; }
 }

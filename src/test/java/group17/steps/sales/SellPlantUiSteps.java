@@ -7,14 +7,18 @@ import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
+import static group17.steps.sales.SalesChecks.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Selling on the Sell Plant page. */
 public final class SellPlantUiSteps {
     private final TestContext browser;
     private final SalesContext context;
+    private final List<Map<String, String>> quantityErrors = new ArrayList<>();
 
     public SellPlantUiSteps(TestContext browser, SalesContext context) {
         this.browser = browser;
@@ -41,14 +45,23 @@ public final class SellPlantUiSteps {
         page().submit();
     }
 
+    // The page must stay open after each error, because the next quantity is typed into the same form.
+    @When("the Admin tries to sell these quantities of the plant on the Sell Plant page:")
+    public void tryQuantities(List<String> quantities) {
+        page().open();
+        for (String quantity : quantities) {
+            page().fillIn(context.plantId, quantity);
+            page().submit();
+            String error = page().error("Quantity") + (page().isErrorRed("Quantity") ? "" : " (not red)");
+            quantityErrors.add(Map.of("quantity", quantity, "error", error));
+        }
+    }
+
     @When("the Admin submits the Sell Plant page")
     public void submit() { page().submit(); }
 
     @When("the Admin opens the Sell Plant page")
     public void open() { page().open(); }
-
-    @When("the Admin clicks Sell Plant on the Sales page")
-    public void openFromSalesPage() { salesPage().clickSellPlant(); }
 
     @Then("the Plant list offers these plants, in this order:")
     public void plants(DataTable table) {
@@ -57,9 +70,10 @@ public final class SellPlantUiSteps {
         assertEquals(expected, page().plantsWith(context.suffix));
     }
 
-    @Then("the Plant list shows the plant with {int} in stock")
+    @Then("the Sell Plant button opens a Plant list with {int} of the plant in stock")
     public void plantStock(int stock) {
-        assertEquals(List.of(label(context.plantName, String.valueOf(stock))), page().plantsWith(context.plantName));
+        salesPage().clickSellPlant();
+        plantListStock(context, page(), stock);
     }
 
     @Then("the newest sale listed is {int} of the plant for {string} to {string}")
@@ -75,6 +89,9 @@ public final class SellPlantUiSteps {
         assertTrue(page().isErrorRed(field), "The " + field + " error is not red");
     }
 
+    @Then("the Sell Plant page shows these Quantity errors in red:")
+    public void quantityErrors(DataTable table) { assertEquals(table.asMaps(), quantityErrors); }
+
     @Then("the Sell Plant page shows the message {string}")
     public void message(String message) { assertEquals(message, page().message()); }
 
@@ -89,6 +106,4 @@ public final class SellPlantUiSteps {
     private SellPlantPage page() { return new SellPlantPage(browser.driver()); }
 
     private SalesPage salesPage() { return new SalesPage(browser.driver()); }
-
-    private static String label(String plant, String stock) { return plant + " (Stock: " + stock + ")"; }
 }

@@ -5,6 +5,7 @@ import group17.config.Settings;
 import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import io.restassured.response.Response;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -21,24 +22,33 @@ import static org.junit.jupiter.api.Assertions.*;
 /** Listing, searching and filtering sales through the API. */
 public final class SalesListSteps {
     private final SalesContext context;
+    private final List<Response> searches = new ArrayList<>();
+    private final Map<String, Response> byCustomerType = new HashMap<>();
 
     public SalesListSteps(SalesContext context) { this.context = context; }
 
     @When("the {word} lists the sales")
-    public void list(String role) { context.response = context.sales(role).list(Map.of()); }
+    public void list(String role) { context.receive(context.sales(role).list(Map.of())); }
 
     @When("the Admin searches the sales for {string}")
-    public void search(String text) { context.response = context.admin().list(Map.of("search", text, "size", 100)); }
+    public void search(String text) {
+        context.receive(context.admin().list(Map.of("search", text, "size", 100)));
+        searches.add(context.response);
+    }
 
-    // When the scenario has a plant, its unique name keeps other sales out of the result.
-    @When("the Admin filters the sales by customer type {string}")
-    public void filterByType(String type) { filter(Map.of("customerType", type)); }
+    @When("the Admin filters the sales by each of these customer types:")
+    public void filterByType(List<String> types) {
+        for (String type : types) {
+            filter(Map.of("customerType", type));
+            byCustomerType.put(type, context.response);
+        }
+    }
 
     @When("the Admin filters the sales from {string} to {string}")
     public void filterByDate(String from, String to) { filter(Map.of("soldFrom", date(from), "soldTo", date(to))); }
 
     @When("the Admin lists the plants in stock")
-    public void plantsInStock() { context.response = context.setup().plantsInStock(); }
+    public void plantsInStock() { context.receive(context.setup().plantsInStock()); }
 
     @Then("page {int} of the sales list shows up to {int} sales")
     public void page(int page, int size) {
@@ -61,27 +71,35 @@ public final class SalesListSteps {
         assertEquals(context.adminSaleIds.reversed(), ids().subList(0, context.adminSaleIds.size()), "This scenario's sales");
     }
 
-    @Then("every Admin sale is listed and no Client purchase")
+    @Then("each search lists every Admin sale and no Client purchase")
     public void onlyAdminSales() {
-        rows().forEach(sale -> assertEquals("Admin", sale.path("customer").textValue(), sale.toString()));
-        assertTrue(ids().containsAll(context.adminSaleIds), "This scenario's Admin sale is missing");
-        assertFalse(ids().contains(context.purchaseId), "This scenario's Client purchase is listed");
-        int found = context.body().at("/data/totalElements").intValue();
         context.response = context.admin().list(Map.of("customerType", "ADMIN"));
-        assertEquals(context.body().at("/data/totalElements").intValue(), found, "Number of Admin sales");
+        int adminSales = context.body().at("/data/totalElements").intValue();
+        for (Response search : searches) {
+            context.response = search;
+            rows().forEach(sale -> assertEquals("Admin", sale.path("customer").textValue(), sale.toString()));
+            assertTrue(ids().containsAll(context.adminSaleIds), "This scenario's Admin sale is missing");
+            assertFalse(ids().contains(context.purchaseId), "This scenario's Client purchase is listed");
+            assertEquals(adminSales, context.body().at("/data/totalElements").intValue(), "Number of Admin sales");
+        }
     }
 
-    @Then("the sales of these customers are listed: {string}")
-    public void customers(String roles) {
-        List<String> expected = new ArrayList<>();
-        if (roles.contains("Client")) {
-            expected.add(context.purchaseId + " CLIENT " + Settings.credential("Client", "USERNAME"));
+    @Then("these sales are listed for each customer type:")
+    public void customers(DataTable table) {
+        for (Map<String, String> row : table.asMaps()) {
+            String type = row.get("customer type");
+            String roles = row.get("sales");
+            List<String> expected = new ArrayList<>();
+            if (roles.contains("Client")) {
+                expected.add(context.purchaseId + " CLIENT " + Settings.credential("Client", "USERNAME"));
+            }
+            if (roles.contains("Admin")) expected.add(context.adminSaleIds.getFirst() + " ADMIN Admin");
+            context.response = byCustomerType.get(type);
+            List<String> actual = new ArrayList<>();
+            rows().forEach(sale -> actual.add(sale.path("id").asLong() + " " + sale.path("customerType").textValue()
+                    + " " + sale.path("customer").textValue()));
+            assertEquals(expected, actual, "Customer type " + type + ", newest first");
         }
-        if (roles.contains("Admin")) expected.add(context.adminSaleIds.getFirst() + " ADMIN Admin");
-        List<String> actual = new ArrayList<>();
-        rows().forEach(sale -> actual.add(sale.path("id").asLong() + " " + sale.path("customerType").textValue()
-                + " " + sale.path("customer").textValue()));
-        assertEquals(expected, actual, "Newest first");
     }
 
     @Then("only the sale of the plant is listed")
@@ -117,10 +135,11 @@ public final class SalesListSteps {
         assertEquals(expected, actual);
     }
 
+    // When the scenario has a plant, its unique name keeps other sales out of the result.
     private void filter(Map<String, String> filters) {
         Map<String, Object> query = new HashMap<>(filters);
         if (context.plantName != null) query.put("search", context.plantName);
-        context.response = context.admin().list(query);
+        context.receive(context.admin().list(query));
     }
 
     // The app filters by Sri Lanka calendar days (SRS 4.9).

@@ -13,61 +13,44 @@ Feature: Sales list API
     Then page 1 of the sales list shows up to 10 sales
     And the newest sales are listed first
 
-  Scenario Outline: Searching for "<text>" finds the Admin's sales
+  @TC-SALES-API-10
+  Scenario: Searching for "admin" in small or capital letters finds the Admin's sales
     Given a plant priced 12.50 with 10 in stock
     And the Admin sells 1 of the plant
     And the Client buys 1 of the plant
-    When the Admin searches the sales for "<text>"
-    Then every Admin sale is listed and no Client purchase
+    When the Admin searches the sales for "admin"
+    And the Admin searches the sales for "ADMIN"
+    Then each search lists every Admin sale and no Client purchase
 
-    @TC-SALES-API-10 @TC-SALES-API-10-1
-    Examples:
-      | text  |
-      | admin |
-
-    @TC-SALES-API-10 @TC-SALES-API-10-2
-    Examples:
-      | text  |
-      | ADMIN |
-
-  Scenario Outline: Customer type <type> lists the sales of <customers>
+  @TC-SALES-API-11
+  Scenario: The sales can be filtered by customer type
     Given a plant priced 12.50 with 10 in stock
     And the Admin sells 1 of the plant
     And the Client buys 1 of the plant
-    When the Admin filters the sales by customer type "<type>"
-    Then the sales of these customers are listed: "<customers>"
+    When the Admin filters the sales by each of these customer types:
+      | CLIENT |
+      | ADMIN  |
+      | ALL    |
+      | VIP    |
+    Then these sales are listed for each customer type:
+      | customer type | sales            |
+      | CLIENT        | Client           |
+      | ADMIN         | Admin            |
+      | ALL           | Client and Admin |
+    And the API answers with these errors:
+      | status |
+      | 400    |
 
-    @TC-SALES-API-11 @TC-SALES-API-11-1
-    Examples:
-      | type   | customers        |
-      | CLIENT | Client           |
-
-    @TC-SALES-API-11 @TC-SALES-API-11-2
-    Examples:
-      | type   | customers        |
-      | ADMIN  | Admin            |
-
-    @TC-SALES-API-11 @TC-SALES-API-11-3
-    Examples:
-      | type   | customers        |
-      | ALL    | Client and Admin |
-
-  @TC-SALES-API-11 @TC-SALES-API-11-4
-  Scenario: An unknown customer type is refused
-    When the Admin filters the sales by customer type "VIP"
-    Then the request is refused with status 400
-
-  @TC-SALES-API-12 @TC-SALES-API-12-1
-  Scenario: A From date after the To date is refused
+  @TC-SALES-API-12
+  Scenario: The From date cannot be after the To date, but it can be the same day
+    Given a plant priced 12.50 with 10 in stock
+    And the Admin sells 1 of the plant
     When the Admin filters the sales from "2026-12-01" to "2026-11-01"
-    Then the request is refused with status 400 and message "soldFrom must be on or before soldTo"
-
-  @TC-SALES-API-12 @TC-SALES-API-12-2
-  Scenario: The same From and To date lists the sales of that day
-    Given a plant priced 12.50 with 10 in stock
-    And the Admin sells 1 of the plant
-    When the Admin filters the sales from "today" to "today"
-    Then only the sale of the plant is listed
+    And the Admin filters the sales from "today" to "today"
+    Then the API answers with these errors:
+      | status | message                              |
+      | 400    | soldFrom must be on or before soldTo |
+    And only the sale of the plant is listed
 
   @TC-SALES-API-14
   Scenario: Only plants in stock are offered for sale, sorted by name
