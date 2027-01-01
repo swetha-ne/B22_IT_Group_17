@@ -2,17 +2,29 @@ package group17.steps.purchases;
 
 import group17.config.Settings;
 import group17.context.TestContext;
+import group17.pages.purchases.AdminDashboardPage;
+import group17.pages.purchases.AdminSummaryListsPage;
 import group17.pages.purchases.BuyPlantPage;
 import group17.pages.purchases.MyPurchasesPage;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import io.restassured.response.Response;
 
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public final class PurchasesUiSteps {
+    private static final DateTimeFormatter SRI_LANKA_DATE_TIME = DateTimeFormatter
+            .ofPattern("dd MMM yyyy, HH:mm", Locale.ENGLISH)
+            .withZone(ZoneId.of("Asia/Colombo"));
+
     private final TestContext context;
     private final PurchasesScenarioState state;
 
@@ -27,6 +39,14 @@ public final class PurchasesUiSteps {
 
     private MyPurchasesPage purchasesPage() {
         return new MyPurchasesPage(context.driver());
+    }
+
+    private AdminDashboardPage dashboardPage() {
+        return new AdminDashboardPage(context.driver());
+    }
+
+    private AdminSummaryListsPage adminListsPage() {
+        return new AdminSummaryListsPage(context.driver());
     }
 
     @When("the buyer opens the Buy Plant page for {string}")
@@ -138,5 +158,117 @@ public final class PurchasesUiSteps {
         assertAll(
                 () -> assertEquals("/client/plants/" + state.plantId(plantName) + "/buy", page.path(), "returned path"),
                 () -> assertEquals(plantName, page.plantName(), "returned plant name"));
+    }
+
+    @When("the buyer opens the My Purchases history page")
+    public void openMyPurchasesHistory() {
+        purchasesPage().openPage();
+    }
+
+    @When("the buyer goes to My Purchases page {int}")
+    public void goToMyPurchasesPage(int pageNumber) {
+        purchasesPage().goToPage(pageNumber);
+    }
+
+    @Then("the My Purchases page displays empty message {string}")
+    public void verifyEmptyPurchasesMessage(String expectedMessage) {
+        assertEquals(expectedMessage, purchasesPage().emptyMessage(), "empty purchases message");
+    }
+
+    @Then("the My Purchases row for {string} shows quantity {string}, unit price {string}, total {string}, and the purchase date in Sri Lanka time")
+    public void verifyPurchaseRowDetailsAndLocalTime(String plantName, String qty, String unitPrice, String total) {
+        MyPurchasesPage.PurchaseRow row = purchasesPage().rowForPlant(plantName);
+        String expectedSriLankaDate = SRI_LANKA_DATE_TIME.format(Instant.parse(state.recordedPurchaseDateUtc));
+        assertAll(
+                () -> assertEquals(qty, row.quantity(), "purchase quantity"),
+                () -> assertEquals(unitPrice, row.unitPrice(), "original unit price preserved"),
+                () -> assertEquals(total, row.totalPrice(), "purchase total"),
+                () -> assertEquals(expectedSriLankaDate, row.purchaseDate(),
+                        "Purchase date should display in Sri Lanka time (UTC+05:30), not UTC"));
+    }
+
+    @Then("the My Purchases table has no edit or cancel purchase actions")
+    public void verifyPurchasesReadOnly() {
+        MyPurchasesPage page = purchasesPage();
+        assertAll(
+                () -> assertFalse(page.rows().isEmpty(), "expected at least one purchase row"),
+                () -> assertFalse(page.hasEditOrCancelActions(), "purchase history must be read-only with no edit/cancel actions"));
+    }
+
+    @Then("My Purchases page 1 displays the {int} newest purchases")
+    public void verifyMyPurchasesPageOne(int expectedCount) {
+        List<String> actualPlants = purchasesPage().rows().stream()
+                .map(MyPurchasesPage.PurchaseRow::plantName)
+                .toList();
+        List<String> newestFirst = state.orderedPurchasedPlants.reversed();
+        List<String> expectedPageOne = newestFirst.subList(0, expectedCount);
+        assertEquals(expectedPageOne, actualPlants, "Page 1 should show the newest purchases in descending date order");
+    }
+
+    @Then("My Purchases page 2 displays the oldest purchase")
+    public void verifyMyPurchasesPageTwo() {
+        List<String> actualPlants = purchasesPage().rows().stream()
+                .map(MyPurchasesPage.PurchaseRow::plantName)
+                .toList();
+        List<String> expectedPageTwo = List.of(state.orderedPurchasedPlants.getFirst());
+        assertEquals(expectedPageTwo, actualPlants, "Page 2 should show only the oldest purchase");
+    }
+
+    @When("the Admin counts main and sub-categories on the Admin Categories list and opens the Admin Dashboard")
+    public void adminCountsCategoriesAndOpensDashboard() {
+        AdminSummaryListsPage.CategoryCounts counts = adminListsPage().readCategoryListCounts();
+        state.recordedMainCategories = counts.mainCategories();
+        state.recordedSubCategories = counts.subCategories();
+        dashboardPage().openPage();
+    }
+
+    @When("the Admin counts total and low-stock plants on the Admin Plants list and opens the Admin Dashboard")
+    public void adminCountsPlantsAndOpensDashboard() {
+        AdminSummaryListsPage.PlantCounts counts = adminListsPage().readPlantListCounts();
+        state.recordedTotalPlants = counts.totalPlants();
+        state.recordedLowStockPlants = counts.lowStockPlants();
+        dashboardPage().openPage();
+    }
+
+    @When("the Admin inspects the Admin Sales list and opens the Admin Dashboard")
+    public void adminInspectsSalesAndOpensDashboard() {
+        AdminSummaryListsPage.SalesCounts counts = adminListsPage().readSalesListCounts();
+        assertTrue(counts.hasAdminSale() && counts.hasClientSale(),
+                "Expected both an Admin sale and a Client purchase on /admin/sales");
+        state.recordedTotalSales = counts.totalSales();
+        state.recordedTotalRevenue = counts.totalRevenue();
+        dashboardPage().openPage();
+    }
+
+    @Then("the Admin Dashboard displays {int} main categories and {int} sub-categories matching the category list")
+    public void verifyDashboardCategoriesUi(int expectedMain, int expectedSub) {
+        AdminDashboardPage page = dashboardPage();
+        assertAll(
+                () -> assertEquals(expectedMain, page.mainCategories(), "dashboard main categories"),
+                () -> assertEquals(expectedSub, page.subCategories(), "dashboard sub-categories"),
+                () -> assertEquals(state.recordedMainCategories, page.mainCategories(), "matches /admin/categories main count"),
+                () -> assertEquals(state.recordedSubCategories, page.subCategories(), "matches /admin/categories sub count"));
+    }
+
+    @Then("the Admin Dashboard displays {int} total plants and {int} low-stock plants matching the plant list")
+    public void verifyDashboardPlantsUi(int expectedTotal, int expectedLowStock) {
+        AdminDashboardPage page = dashboardPage();
+        assertAll(
+                () -> assertEquals(expectedTotal, page.totalPlants(), "dashboard total plants"),
+                () -> assertEquals(expectedLowStock, page.lowStockPlants(), "dashboard low-stock plants"),
+                () -> assertEquals(state.recordedTotalPlants, page.totalPlants(), "matches /admin/plants total count"),
+                () -> assertEquals(state.recordedLowStockPlants, page.lowStockPlants(), "matches /admin/plants low-stock count"));
+    }
+
+    @Then("the Admin Dashboard displays {int} sales and revenue {string} matching the sales list")
+    public void verifyDashboardSalesUi(int expectedSales, String expectedRevenue) {
+        AdminDashboardPage page = dashboardPage();
+        String actualRevenueText = page.totalRevenueText();
+        BigDecimal actualRevenue = new BigDecimal(actualRevenueText.replace(",", ""));
+        assertAll(
+                () -> assertEquals(expectedSales, page.totalSales(), "dashboard total sales"),
+                () -> assertEquals(expectedRevenue, actualRevenueText, "dashboard revenue formatted to 2 decimal places"),
+                () -> assertEquals(state.recordedTotalSales, page.totalSales(), "matches /admin/sales row count"),
+                () -> assertEquals(0, state.recordedTotalRevenue.compareTo(actualRevenue), "matches /admin/sales revenue sum"));
     }
 }
