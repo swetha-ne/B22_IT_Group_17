@@ -84,3 +84,13 @@ Feature: Admin category management in the browser
     And the Admin enters category name "LongFernOne"
     And the Admin saves the category form
     Then the new category form shows a red name error "Category name must be between 3 and 10 characters"
+
+  @CAT-UI-010
+  Scenario: Show a duplicate-name error for a case variant under the same parent
+    Given these main categories exist in order: "Shade"
+    And the category "Ferns" exists under "Shade"
+    When the Admin opens the new category form directly
+    And the Admin enters category name "fErNs"
+    And the Admin chooses "Shade" in the category form
+    And the Admin saves the category form
+    Then the new category form shows a red name error "Category name already exists"
