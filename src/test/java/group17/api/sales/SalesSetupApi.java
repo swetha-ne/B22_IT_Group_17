@@ -38,6 +38,10 @@ public final class SalesSetupApi extends BaseApiClient {
         return expect(200, request().get(PLANTS + "/{id}", plantId)).jsonPath().getInt("data.quantity");
     }
 
+    public int countPlants() {
+        return expect(200, request().queryParam("size", 1).get(PLANTS)).jsonPath().getInt("data.totalElements");
+    }
+
     /** The plants offered in the Sell Plant dropdown. */
     public Response plantsInStock() {
         return request().get(PLANTS + "/in-stock");

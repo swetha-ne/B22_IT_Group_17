@@ -7,7 +7,8 @@
     "@TC-SALES-UI-01", "@TC-SALES-UI-02", "@TC-SALES-UI-03", "@TC-SALES-UI-04",
     "@TC-SALES-UI-05", "@TC-SALES-UI-06", "@TC-SALES-UI-07", "@TC-SALES-UI-08",
     "@TC-SALES-UI-09", "@TC-SALES-UI-10", "@TC-SALES-UI-11", "@TC-SALES-UI-12",
-    "@TC-SALES-UI-13", "@TC-SALES-UI-14", "@TC-SALES-UI-15"
+    "@TC-SALES-UI-13", "@TC-SALES-UI-14", "@TC-SALES-UI-15", "@TC-SALES-UI-16",
+    "@TC-SALES-UI-17"
   ],
   "requiredTags": {
     "@TC-SALES-API-01": ["@api"],
@@ -40,7 +41,9 @@
     "@TC-SALES-UI-12": ["@ui"],
     "@TC-SALES-UI-13": ["@ui"],
     "@TC-SALES-UI-14": ["@ui"],
-    "@TC-SALES-UI-15": ["@ui", "@knownBug", "@BUG-016", "@BUG-021"]
+    "@TC-SALES-UI-15": ["@ui", "@knownBug", "@BUG-016", "@BUG-021"],
+    "@TC-SALES-UI-16": ["@ui", "@knownBug", "@BUG-017"],
+    "@TC-SALES-UI-17": ["@ui", "@knownBug", "@BUG-018"]
   },
   "knownFailures": {
     "@TC-SALES-API-08": {
@@ -59,6 +62,19 @@
       "patterns": [
         "Number of purchases of \\S+ ==> expected: <0> but was: <1>",
         "expected: <\\[Sale Plant \\w+ \\(Stock: 10\\)\\]> but was: <\\[Sale Plant \\w+ \\(Stock: 12\\)\\]>"
+      ]
+    },
+    "@TC-SALES-UI-16": {
+      "bug": "BUG-017",
+      "step": "the top bar shows \"QA Training App · Admin\"",
+      "patterns": ["expected: <QA Training App . Admin> but was: <QA Traning App . Admin>"]
+    },
+    "@TC-SALES-UI-17": {
+      "bug": "BUG-018",
+      "step": "both pages show the total number of plants with a thousands separator",
+      "patterns": [
+        "expected: <\\[Showing 1.10 of 1,(\\d{3}) plants, Showing 1.12 of 1,\\1 plants\\]>",
+        "but was: <\\[Showing 1.10 of 1(\\d{3}) plants, Showing 1.12 of 1\\1 plants\\]>"
       ]
     }
   }
