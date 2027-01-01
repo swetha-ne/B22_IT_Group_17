@@ -136,3 +136,13 @@ Feature: Admin category management in the browser
     When the Admin confirms the category deletion
     Then the category list displays a success message "Category deleted successfully"
     And the category row for "Tulip" is gone
+
+  @CAT-UI-015
+  Scenario: Explain why a main category with one child cannot be deleted
+    Given these main categories exist in order: "Aquatic"
+    And the category "Lotus" exists under "Aquatic"
+    When the Admin opens the category list
+    And the Admin clicks Delete for category "Aquatic"
+    And the Admin confirms the category deletion
+    Then the category list displays an error message "Category cannot be deleted because it has 1 sub-category."
+    And the category row for "Aquatic" now shows "Aquatic"
