@@ -19,3 +19,13 @@ Feature: Admin category management in the browser
     When the Admin opens the category list
     And the Admin searches the category list for "fErN"
     Then the category table shows exactly "FernLeaf,FernPot" in order
+
+  @CAT-UI-003
+  Scenario: Show only the selected parent's children
+    Given these main categories exist in order: "Tropical,Desert"
+    And the category "Orchid" exists under "Tropical"
+    And the category "Yucca" exists under "Desert"
+    When the Admin opens the category list
+    And the Admin filters the category table by parent "Tropical"
+    Then the category table shows exactly "Orchid" in order
+    And the category table shows "Tropical" as the parent of "Orchid"
