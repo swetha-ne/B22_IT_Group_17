@@ -12,9 +12,12 @@ public final class CatalogApi extends BaseApiClient {
     }
 
     public void setCedarStock(int quantity) {
-        request().contentType("application/json").body(Map.of(
+        Response response = request().contentType("application/json").body(Map.of(
                 "name", "Cedar", "categoryId", 4, "price", 3.25, "quantity", quantity))
-                .put("/api/admin/plants/11").then().statusCode(200);
+                .put("/api/admin/plants/11");
+        if (response.statusCode() != 200) {
+            throw new IllegalStateException("Cedar stock update expected HTTP 200 but returned " + response.statusCode());
+        }
     }
 
     public Response submitZeroQuantity() {
