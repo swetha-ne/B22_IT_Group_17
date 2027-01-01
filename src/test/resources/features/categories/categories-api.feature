@@ -104,3 +104,11 @@ Feature: Admin category management API
     Then the category API returns 200 with success true and message "Category updated successfully"
     And the category response retains the ID of "Veranda" with name "Café" and no parent
     And category "Veranda" is stored as "Café" with no parent
+
+  @CAT-API-013
+  Scenario: Delete an unused category
+    Given these main categories exist in order: "Bamboo"
+    When the Admin deletes category "Bamboo" through the API
+    Then the category API returns 200 with success true and message "Category deleted successfully"
+    And the category response omits the data field
+    And the category API returns 404 with "Category not found" for the old ID of "Bamboo"
