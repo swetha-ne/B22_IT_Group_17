@@ -41,3 +41,10 @@ Feature: Admin category management in the browser
     Then the category table shows exactly "Cactus,Lily,Acacia,Zebra" in order
     And the category table shows "Acacia" as a main category
     And the category table shows "Zebra" as a main category
+
+  @CAT-UI-005
+  Scenario: Display the empty state when no category names match
+    Given these main categories exist in order: "Fern"
+    When the Admin opens the category list
+    And the Admin searches the category list for "ZzzNoHit"
+    Then the category list shows "No category found" and contains no category rows
