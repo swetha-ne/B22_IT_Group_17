@@ -49,3 +49,13 @@ Feature: Admin category management API
     Then the category API returns 400 with success false and message "Validation failed"
     And the category API field "name" has error "Category name must be between 3 and 10 characters"
     And the stored category count is unchanged
+
+  @CAT-API-007
+  Scenario: Reject a case-insensitive duplicate under the same parent
+    Given these main categories exist in order: "Indoor"
+    And the category "Cactus" exists under "Indoor"
+    And the Admin records the category count
+    When the Admin submits category name "cAcTuS" under "Indoor"
+    Then the category API returns 409 with success false and message "Validation failed"
+    And the category API field "name" has error "Category name already exists"
+    And the stored category count is unchanged
