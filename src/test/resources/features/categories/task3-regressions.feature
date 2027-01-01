@@ -14,3 +14,14 @@ Feature: Task 3 category regression checks
     When the Admin resets the category filters
     Then the category table shows exactly "Ferns,Moss" in order
     And the category search field is empty and the URL has no search parameter
+
+  @BUG-006 @task3-regression
+  Scenario: Remove a deleted main category from the parent filter immediately
+    Given these main categories exist in order: "Orchids,Moss"
+    When the Admin opens the category list
+    Then the category parent filter offers "Orchids"
+    When the Admin clicks Delete for category "Orchids"
+    And the Admin confirms the category deletion
+    Then the category list displays a success message "Category deleted successfully"
+    And the category table shows exactly "Moss" in order
+    And the category parent filter omits "Orchids" and still offers "Moss"
