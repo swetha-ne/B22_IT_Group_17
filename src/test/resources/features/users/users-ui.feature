@@ -1,4 +1,4 @@
-@224007G @users @ui
+@224007G @users @ui @allure.label.owner:224007G
 Feature: User management and client registration pages
 
   Background:
@@ -18,7 +18,7 @@ Feature: User management and client registration pages
       | Action |
     And the first users page has 10 rows and a matching summary
     And the users table is sorted by newest registration
-    And every client is listed once and "admin" is not listed
+    And every client is listed once and the admin is not listed
 
   @M5_UI_02
   Scenario: M5_UI_02 Admin searches by part of a username or email in any letter case
@@ -28,8 +28,8 @@ Feature: User management and client registration pages
     Then the user search hint is "Username or email"
     When the admin searches the users for "MAL_{id}"
     Then only "nimal_{id}" is listed in the users table
-    When the admin searches the users for "QATRAINING" with Enter
-    Then "user" is listed in the users table but "admin" is not
+    When the admin searches with Enter for part of the default client's email in capitals
+    Then the default client is listed in the users table but the admin is not
 
   @M5_UI_03
   Scenario: M5_UI_03 Admin filters users by status
@@ -191,10 +191,8 @@ Feature: User management and client registration pages
     Then the registration form shows only these errors in red:
       | username | Username is already taken |
       | email | Email is already registered |
-    When the guest submits the registration form with the data of "M5_UI_15_ADMIN"
-    Then the registration form shows only these errors in red:
-      | username | Username is already taken |
-      | email | Email is already registered |
+    When the guest submits the registration form with the admin account's details
+    Then the registration form shows that the admin account's details are taken
     And the number of client accounts is unchanged
 
   @M5_UI_16

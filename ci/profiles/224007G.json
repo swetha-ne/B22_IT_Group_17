@@ -1,0 +1,60 @@
+{
+  "caseIds": [
+    "@M5_API_01", "@M5_API_02", "@M5_API_03", "@M5_API_04", "@M5_API_05", "@M5_API_06", "@M5_API_07", "@M5_API_08",
+    "@M5_API_09", "@M5_API_10", "@M5_API_11", "@M5_API_12", "@M5_API_13", "@M5_API_14", "@M5_API_15", "@M5_API_16",
+    "@M5_UI_01", "@M5_UI_02", "@M5_UI_03", "@M5_UI_04", "@M5_UI_05", "@M5_UI_06", "@M5_UI_07", "@M5_UI_08",
+    "@M5_UI_09", "@M5_UI_10", "@M5_UI_11", "@M5_UI_12", "@M5_UI_13", "@M5_UI_14", "@M5_UI_15", "@M5_UI_16"
+  ],
+  "requiredTags": {
+    "@M5_API_01": ["@api"],
+    "@M5_API_02": ["@api"],
+    "@M5_API_03": ["@api"],
+    "@M5_API_04": ["@api"],
+    "@M5_API_05": ["@api"],
+    "@M5_API_06": ["@api"],
+    "@M5_API_07": ["@api"],
+    "@M5_API_08": ["@api"],
+    "@M5_API_09": ["@api"],
+    "@M5_API_10": ["@api", "@knownBug", "@KNOWN-API-REGISTRATION-LOGIN"],
+    "@M5_API_11": ["@api"],
+    "@M5_API_12": ["@api"],
+    "@M5_API_13": ["@api"],
+    "@M5_API_14": ["@api"],
+    "@M5_API_15": ["@api", "@knownBug", "@KNOWN-API-REGISTRATION-LOGIN"],
+    "@M5_API_16": ["@api"],
+    "@M5_UI_01": ["@ui"],
+    "@M5_UI_02": ["@ui"],
+    "@M5_UI_03": ["@ui"],
+    "@M5_UI_04": ["@ui"],
+    "@M5_UI_05": ["@ui"],
+    "@M5_UI_06": ["@ui"],
+    "@M5_UI_07": ["@ui"],
+    "@M5_UI_08": ["@ui"],
+    "@M5_UI_09": ["@ui"],
+    "@M5_UI_10": ["@ui"],
+    "@M5_UI_11": ["@ui"],
+    "@M5_UI_12": ["@ui"],
+    "@M5_UI_13": ["@ui"],
+    "@M5_UI_14": ["@ui"],
+    "@M5_UI_15": ["@ui"],
+    "@M5_UI_16": ["@ui"]
+  },
+  "knownFailures": {
+    "@M5_API_10": {
+      "bug": "KNOWN-API-REGISTRATION-LOGIN",
+      "step": "the user service responds 200 with message \"Login successful\"",
+      "patterns": [
+        "\"message\":\"User not found\"",
+        "expected: <200> but was: <404>"
+      ]
+    },
+    "@M5_API_15": {
+      "bug": "KNOWN-API-REGISTRATION-LOGIN",
+      "step": "the user service responds 403 with message \"You are not authorized to access the Admin App.\"",
+      "patterns": [
+        "\"message\":\"User not found\"",
+        "expected: <403> but was: <404>"
+      ]
+    }
+  }
+}

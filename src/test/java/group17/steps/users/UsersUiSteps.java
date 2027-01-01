@@ -18,6 +18,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -80,8 +81,9 @@ public final class UsersUiSteps {
         }
     }
 
-    @Then("every client is listed once and {string} is not listed")
-    public void allPages(String excluded) {
+    @Then("every client is listed once and the admin is not listed")
+    public void allPages() {
+        String excluded = Settings.credential("Admin", "USERNAME");
         int total = state.admin().listUsers(Map.of()).jsonPath().getInt("data.totalElements");
         List<String> all = users().usernamesOnAllPages();
         assertEquals(total, all.size(), "Users listed over all pages");
@@ -100,9 +102,11 @@ public final class UsersUiSteps {
         users().clickSearch();
     }
 
-    @When("the admin searches the users for {string} with Enter")
-    public void searchWithEnter(String term) {
-        users().typeSearch(state.withId(term));
+    /** Takes the email from the running app: "QATRAINING" locally, another domain on Jenkins. */
+    @When("the admin searches with Enter for part of the default client's email in capitals")
+    public void searchByEmailWithEnter() {
+        String domain = state.guest().accountEmail("Client").replaceAll(".*@|\\..*", "");
+        users().typeSearch(domain.toUpperCase(Locale.ROOT));
         users().pressEnterInSearch();
     }
 
@@ -117,8 +121,10 @@ public final class UsersUiSteps {
         eventually(List.of(state.withId(username)), () -> users().usernames());
     }
 
-    @Then("{string} is listed in the users table but {string} is not")
-    public void listedButNot(String included, String excluded) {
+    @Then("the default client is listed in the users table but the admin is not")
+    public void defaultClientListed() {
+        String included = Settings.credential("Client", "USERNAME");
+        String excluded = Settings.credential("Admin", "USERNAME");
         eventually(true, () -> users().usernames().contains(included));
         assertFalse(users().usernames().contains(excluded), excluded + " is listed");
     }
@@ -285,6 +291,26 @@ public final class UsersUiSteps {
         registration().submit(state.registration(caseId));
     }
 
+    /**
+     * Uses the admin's email and username in a different letter case. The Jenkins admin is called "qa-admin",
+     * which the form rejects because of the hyphen, so there only the email can be checked.
+     */
+    @When("the guest submits the registration form with the admin account's details")
+    public void submitAdminDetails() {
+        Map<String, Object> form = new HashMap<>(state.registration("M5_UI_15"));
+        form.put("email", state.guest().accountEmail("Admin").toUpperCase(Locale.ROOT));
+        form.put("username", adminUsernameFitsForm()
+                ? Settings.credential("Admin", "USERNAME").toUpperCase(Locale.ROOT) : "free_" + state.runId);
+        registration().submit(form);
+    }
+
+    @Then("the registration form shows that the admin account's details are taken")
+    public void adminDetailsTaken() {
+        Map<String, String> expected = new HashMap<>(Map.of("email", "Email is already registered"));
+        if (adminUsernameFitsForm()) expected.put("username", "Username is already taken");
+        registrationErrors(expected);
+    }
+
     @Then("the registration form shows only these errors in red:")
     public void registrationErrors(Map<String, String> expected) {
         eventually(expected, () -> registration().errors());
@@ -308,6 +334,10 @@ public final class UsersUiSteps {
     }
 
     // ---------- Helpers ----------
+
+    private static boolean adminUsernameFitsForm() {
+        return Settings.credential("Admin", "USERNAME").matches("[A-Za-z0-9_]{4,20}");
+    }
 
     private WebDriver driver() {
         return context.driver();

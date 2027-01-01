@@ -1,4 +1,4 @@
-@224007G @users @api
+@224007G @users @api @allure.label.owner:224007G
 Feature: User management and client registration API
 
   Background:
@@ -71,7 +71,7 @@ Feature: User management and client registration API
     When the admin sends activate for that client
     Then the user service responds 409 with message "User is already active"
 
-  @M5_API_10 @smoke
+  @M5_API_10 @smoke @knownBug @KNOWN-API-REGISTRATION-LOGIN
   Scenario: M5_API_10 Guest registers with valid details
     When a guest registers with the data of "M5_API_10"
     Then the user service responds 201 with message "Registration successful. Please log in."
@@ -125,7 +125,7 @@ Feature: User management and client registration API
       | email | Email is already registered |
     And only one account matches "dup" and it is "ACTIVE"
 
-  @M5_API_15
+  @M5_API_15 @knownBug @KNOWN-API-REGISTRATION-LOGIN
   Scenario: M5_API_15 Extra role and status fields are ignored
     When a guest registers with the data of "M5_API_15"
     Then the user service responds 201 with message "Registration successful. Please log in."

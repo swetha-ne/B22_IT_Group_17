@@ -2,6 +2,7 @@ package group17.api.users;
 
 import group17.base.BaseApiClient;
 import group17.config.Settings;
+import io.restassured.path.json.JsonPath;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 import java.util.List;
@@ -50,10 +51,20 @@ public final class UsersApi extends BaseApiClient {
     }
 
     public long adminId() {
-        Response response = adminLogin(Settings.credential("Admin", "USERNAME"),
-                Settings.credential("Admin", "PASSWORD"));
+        return account("Admin").getLong("data.user.id");
+    }
+
+    /** Email of the default "Admin" or "Client" account. */
+    public String accountEmail(String role) {
+        return account(role).getString("data.user.email");
+    }
+
+    private JsonPath account(String role) {
+        String username = Settings.credential(role, "USERNAME");
+        String password = Settings.credential(role, "PASSWORD");
+        Response response = "Admin".equals(role) ? adminLogin(username, password) : clientLogin(username, password);
         response.then().statusCode(200);
-        return response.jsonPath().getLong("data.user.id");
+        return response.jsonPath();
     }
 
     private Response login(String path, String username, String password) {
