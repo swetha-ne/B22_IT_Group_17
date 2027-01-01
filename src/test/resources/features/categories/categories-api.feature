@@ -86,3 +86,13 @@ Feature: Admin category management API
     Then the category API returns 400 with success false and message "Validation failed"
     And the category API field "parentId" has error "A category with sub-categories cannot be moved under another category"
     And category "Indoor" is stored as "Indoor" with no parent
+
+  @CAT-API-011
+  Scenario: Reject making a subcategory with a plant into a main category
+    Given these main categories exist in order: "Indoor"
+    And the category "Cactus" exists under "Indoor"
+    And a plant named "Rose Test" costing 12.50 with quantity 3 exists in category "Cactus"
+    When the Admin updates category "Cactus" to main category "Cactus"
+    Then the category API returns 400 with success false and message "Validation failed"
+    And the category API field "parentId" has error "A category with plants must stay a sub-category"
+    And category "Cactus" is stored as "Cactus" under "Indoor"
