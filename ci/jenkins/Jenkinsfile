@@ -25,7 +25,7 @@ pipeline {
                                    '224007G': 'users', '224047D': 'purchases']
                     def branches = [
                         '224002L': 'feature/224002l-catalog-details',
-                        '224134R': 'feature/224134R-categories',
+                        '224134R': 'feature/224134R-category-management',
                         '224222K': 'feature/224222K-plant-management',
                         '224168A': 'feature/224168A-sales-management',
                         '224007G': 'feature/224007G-users',
