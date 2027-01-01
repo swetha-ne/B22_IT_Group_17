@@ -29,3 +29,15 @@ Feature: Admin category management in the browser
     And the Admin filters the category table by parent "Tropical"
     Then the category table shows exactly "Orchid" in order
     And the category table shows "Tropical" as the parent of "Orchid"
+
+  @CAT-UI-004
+  Scenario: Place main categories last when sorting by parent descending
+    Given the category list is empty
+    And these main categories exist in order: "Acacia,Zebra"
+    And the category "Lily" exists under "Acacia"
+    And the category "Cactus" exists under "Zebra"
+    When the Admin opens the category list
+    And the Admin sorts the category list by parent descending
+    Then the category table shows exactly "Cactus,Lily,Acacia,Zebra" in order
+    And the category table shows "Acacia" as a main category
+    And the category table shows "Zebra" as a main category
