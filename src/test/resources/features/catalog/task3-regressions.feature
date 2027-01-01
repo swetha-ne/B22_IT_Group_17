@@ -1,5 +1,5 @@
 @224002L @catalog @task3 @allure.label.owner:224002L
-Feature: Recheck defects reported by 224002L in the final Task 3 report
+Feature: Application Defect Reproduction Tests
 
   @ui @BUG-007 @REG-UI-001
   Scenario: REG-UI-001 - Compare the sold-out card with Aster's details
