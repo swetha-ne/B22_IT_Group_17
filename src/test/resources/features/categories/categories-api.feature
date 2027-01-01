@@ -120,3 +120,13 @@ Feature: Admin category management API
     When the Admin deletes category "Indoor" through the API
     Then the category API returns 409 with success false and message "Category cannot be deleted because it has 1 sub-category."
     And category "Indoor" is stored as "Indoor" with no parent
+
+  @CAT-API-015
+  Scenario: Report the plural dependency when a category has two plants
+    Given these main categories exist in order: "Indoor"
+    And the category "Cactus" exists under "Indoor"
+    And a plant named "Rose Test" costing 12.50 with quantity 3 exists in category "Cactus"
+    And a plant named "Aloe Test" costing 15.00 with quantity 2 exists in category "Cactus"
+    When the Admin deletes category "Cactus" through the API
+    Then the category API returns 409 with success false and message "Category cannot be deleted because it has 2 plants."
+    And category "Cactus" is stored as "Cactus" under "Indoor"
