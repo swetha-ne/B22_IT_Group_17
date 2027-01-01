@@ -28,3 +28,8 @@ Feature: Admin category management API
     And the category results are exactly "Cactus" in order
     And the first category result has parent "Indoor"
     And the category result count is 1
+
+  @CAT-API-004
+  Scenario: Reject page zero
+    When the Admin requests category API page 0
+    Then the category API returns 400 with success false and message "Page must be 1 or greater"
