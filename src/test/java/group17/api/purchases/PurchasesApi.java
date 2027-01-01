@@ -140,6 +140,7 @@ public final class PurchasesApi extends BaseApiClient {
     public String registerAndLoginClient(String username, String password) {
         Response reg = given().baseUri(Settings.baseUrl()).contentType("application/json")
                 .accept("application/json")
+                .header("X-Requested-With", "XMLHttpRequest")
                 .filter(ApiEvidence.redacted())
                 .body(Map.of(
                         "username", username,
