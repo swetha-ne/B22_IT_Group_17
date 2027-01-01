@@ -8,8 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 public final class CategoryHooks {
     private final CategoryScenarioState state;
 
@@ -40,7 +38,9 @@ public final class CategoryHooks {
             remove(() -> state.api().delete(categoryId), "category " + categoryId, failures);
         }
 
-        assertTrue(failures.isEmpty(), () -> "Category fixture cleanup failed: " + String.join(" | ", failures));
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Category fixture cleanup failed: " + String.join(" | ", failures));
+        }
     }
 
     private static void remove(Supplier<Response> action, String fixture, List<String> failures) {
