@@ -6,11 +6,10 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.openqa.selenium.support.Color;
 
-import java.util.List;
-
 import static group17.pages.categories.AdminCategoriesPage.ADD;
 import static group17.pages.categories.AdminCategoriesPage.LIST;
-import static org.junit.jupiter.api.Assertions.*;
+import static group17.utils.CategoryChecks.checkAll;
+import static group17.utils.CategoryChecks.expectEqual;
 
 public final class CategoryUiSteps {
     private final TestContext context;
@@ -45,7 +44,7 @@ public final class CategoryUiSteps {
     @When("the Admin sorts the category list by parent descending")
     public void sortParentDescending() {
         page().sortParentDescending();
-        assertEquals("descending", page().parentSortDirection());
+        expectEqual("descending", page().parentSortDirection(), "Parent sort direction");
     }
 
     @When("the Admin resets the category filters")
@@ -117,35 +116,38 @@ public final class CategoryUiSteps {
 
     @Then("the category table shows exactly {string} in order")
     public void rows(String expected) {
-        assertEquals(CategoryDataSteps.names(expected), page().rowNames());
+        expectEqual(CategoryDataSteps.names(expected), page().rowNames(), "Category rows");
     }
 
     @Then("the category table shows {string} as the parent of {string}")
     public void checkParent(String parent, String name) {
-        assertEquals(parent, page().parentInRow(name));
+        expectEqual(parent, page().parentInRow(name), "Parent of " + name);
     }
 
     @Then("the category table shows {string} as a main category")
     public void checkMain(String name) {
-        assertEquals("—", page().parentInRow(name));
+        expectEqual("—", page().parentInRow(name), "Parent of main category " + name);
     }
 
     @Then("the category list shows {string} and contains no category rows")
     public void checkEmpty(String message) {
-        assertEquals(message, page().emptyMessage());
-        assertEquals(List.of(), page().rowNames());
+        expectEqual(message, page().emptyMessage(), "Empty category list message");
+        var rows = page().rowNames();
+        if (!rows.isEmpty()) {
+            throw new AssertionError("Expected no category rows but found " + rows);
+        }
     }
 
     @Then("the category form is open for a new category")
     public void newCategoryFormIsOpen() {
-        assertEquals(ADD, page().path());
-        assertNull(page().formParentId(), "A new category should default to the main level");
+        expectEqual(ADD, page().path(), "Add Category URL");
+        expectEqual(null, page().formParentId(), "A new category should default to the main level");
     }
 
     @Then("the category list is displayed")
     public void listDisplayed() {
         page().awaitList();
-        assertEquals(LIST, page().path());
+        expectEqual(LIST, page().path(), "Category list URL");
     }
 
     @Then("the category list displays a success message {string}")
@@ -161,27 +163,31 @@ public final class CategoryUiSteps {
     @Then("the new category form shows a red name error {string}")
     public void nameError(String expected) {
         var error = page().nameError();
-        assertEquals(ADD, page().path());
-        assertEquals(expected, error.getText());
+        expectEqual(ADD, page().path(), "Add Category URL");
+        expectEqual(expected, error.getText(), "Category name error");
         var color = Color.fromString(error.getCssValue("color")).getColor();
-        assertTrue(color.getRed() > color.getGreen() && color.getRed() > color.getBlue(),
-                "Expected a red validation message, saw " + color);
+        if (color.getRed() <= color.getGreen() || color.getRed() <= color.getBlue()) {
+            throw new AssertionError("Expected a red validation message, saw " + color);
+        }
     }
 
     @Then("the edit form for category {string} prefills its name")
     public void checkEdit(String name) {
-        assertEquals(page().editPath(state.id(name)), page().path());
-        assertEquals(name, page().formName());
+        expectEqual(page().editPath(state.id(name)), page().path(), "Edit Category URL");
+        expectEqual(name, page().formName(), "Prefilled category name");
     }
 
     @Then("the category row for {string} now shows {string}")
     public void rowRetainsId(String original, String expected) {
-        assertEquals(expected, page().nameInRow(state.id(original)));
+        expectEqual(expected, page().nameInRow(state.id(original)), "Category name in row");
     }
 
     @Then("the category delete dialog names {string}")
     public void dialogNames(String name) {
-        assertTrue(page().deletePrompt().contains("\"" + name + "\""), page()::deletePrompt);
+        String prompt = page().deletePrompt();
+        if (!prompt.contains("\"" + name + "\"")) {
+            throw new AssertionError("Expected the delete dialog to name " + name + " but saw " + prompt);
+        }
     }
 
     @Then("the category deletion dialog closes")
@@ -191,34 +197,36 @@ public final class CategoryUiSteps {
 
     @Then("the category row for {string} is gone")
     public void removed(String name) {
-        assertFalse(page().hasRow(state.id(name)));
+        if (page().hasRow(state.id(name))) {
+            throw new AssertionError("Category row is still displayed for " + name);
+        }
     }
 
     @Then("the category search field is empty and the URL has no search parameter")
     public void resetClearedInputs() {
-        assertAll(
-                () -> assertEquals("", page().searchValue(), "Search field should be cleared"),
-                () -> assertFalse(page().urlHasSearchQuery(), "Search parameter should be removed"));
+        checkAll(
+                () -> expectEqual("", page().searchValue(), "Search field should be cleared"),
+                () -> expectEqual(false, page().urlHasSearchQuery(), "Search parameter should be removed"));
     }
 
     @Then("the category parent filter offers {string}")
     public void parentOffered(String name) {
         var options = page().parentOptions();
-        assertTrue(options.contains(name), () -> "Parent choices: " + options);
+        expectEqual(true, options.contains(name), "Parent choices: " + options);
     }
 
     @Then("the category parent filter omits {string} and still offers {string}")
     public void parentRemoved(String deleted, String remaining) {
         var options = page().parentOptions();
-        assertAll(
-                () -> assertFalse(options.contains(deleted), () -> "Parent choices: " + options),
-                () -> assertTrue(options.contains(remaining), () -> "Parent choices: " + options));
+        checkAll(
+                () -> expectEqual(false, options.contains(deleted), "Parent choices: " + options),
+                () -> expectEqual(true, options.contains(remaining), "Parent choices: " + options));
     }
 
     private void checkAlert(String type, String expected) {
         page().awaitList();
-        assertEquals(LIST, page().path());
-        assertEquals(expected, page().alert(type));
+        expectEqual(LIST, page().path(), "Category list URL");
+        expectEqual(expected, page().alert(type), "Category " + type + " message");
     }
 
     private AdminCategoriesPage page() {

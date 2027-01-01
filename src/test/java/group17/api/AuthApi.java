@@ -19,7 +19,10 @@ public final class AuthApi {
                 .filter(ApiEvidence.redacted())
                 .body(Map.of("username", Settings.credential(role, "USERNAME"),
                              "password", Settings.credential(role, "PASSWORD"))).post(login);
-        response.then().statusCode(200);
+        int status = response.statusCode();
+        if (status != 200) {
+            throw new AssertionError(role + " login expected HTTP 200 but received HTTP " + status);
+        }
         String token = response.jsonPath().getString("data.token");
         if (token == null || token.isBlank()) throw new IllegalStateException("Login returned no token");
         return token;
