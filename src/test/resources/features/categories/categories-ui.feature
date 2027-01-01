@@ -126,3 +126,13 @@ Feature: Admin category management in the browser
     When the Admin cancels the category deletion
     Then the category deletion dialog closes
     And the category row for "Lotus" now shows "Lotus"
+
+  @CAT-UI-014
+  Scenario: Remove an unused category after confirming deletion
+    Given these main categories exist in order: "Tulip"
+    When the Admin opens the category list
+    And the Admin clicks Delete for category "Tulip"
+    Then the category delete dialog names "Tulip"
+    When the Admin confirms the category deletion
+    Then the category list displays a success message "Category deleted successfully"
+    And the category row for "Tulip" is gone
