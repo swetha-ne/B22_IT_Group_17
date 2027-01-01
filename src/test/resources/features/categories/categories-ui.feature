@@ -77,3 +77,10 @@ Feature: Admin category management in the browser
     And the Admin enters category name "   "
     And the Admin saves the category form
     Then the new category form shows a red name error "Category name is required"
+
+  @CAT-UI-009
+  Scenario: Show a length error for an eleven-character name
+    When the Admin opens the new category form directly
+    And the Admin enters category name "LongFernOne"
+    And the Admin saves the category form
+    Then the new category form shows a red name error "Category name must be between 3 and 10 characters"
