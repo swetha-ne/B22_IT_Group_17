@@ -117,11 +117,16 @@ public final class CategoryApiSteps {
         assertEquals(message, state.response.jsonPath().getString("errors." + field));
     }
 
-    @Then("the category API reports an error for field {string}")
-    public void errorPresent(String field) {
-        String message = state.response.jsonPath().getString("errors." + field);
-        assertNotNull(message, "Missing field error for " + field);
-        assertFalse(message.isBlank(), "Blank field error for " + field);
+    @Then("the category API rejects the numeric name without creating a category")
+    public void rejectNumericName() {
+        assertAll(
+                () -> checkEnvelope(state.response, 400, false, "Validation failed"),
+                () -> {
+                    String message = state.response.jsonPath().getString("errors.name");
+                    assertNotNull(message, "Missing field error for name");
+                    assertFalse(message.isBlank(), "Blank field error for name");
+                },
+                this::countUnchanged);
     }
 
     @Then("the stored category count is unchanged")
@@ -146,9 +151,12 @@ public final class CategoryApiSteps {
         checkData(state.response, state.id(original), name, parent);
     }
 
-    @Then("the category response retains the ID of {string} with name {string} and no parent")
-    public void checkUpdatedMain(String original, String name) {
-        checkData(state.response, state.id(original), name, null);
+    @Then("the category API saves {string} as the new main name of {string}")
+    public void checkUpdatedMain(String name, String original) {
+        checkEnvelope(state.response, 200, true, "Category updated successfully");
+        long id = state.id(original);
+        checkData(state.response, id, name, null);
+        checkSaved(id, name, null);
     }
 
     @Then("category {string} is stored as {string} under {string}")

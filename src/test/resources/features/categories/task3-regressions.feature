@@ -5,7 +5,7 @@ Feature: Task 3 category regression checks
     Given I browse as an Admin
     And the category list is empty
 
-  @BUG-002 @task3-regression
+  @CAT-UI-016 @BUG-002 @task3-regression @knownBug
   Scenario: Reset clears the search field and restores the category results
     Given these main categories exist in order: "Ferns,Moss"
     When the Admin opens the category list
@@ -15,7 +15,7 @@ Feature: Task 3 category regression checks
     Then the category table shows exactly "Ferns,Moss" in order
     And the category search field is empty and the URL has no search parameter
 
-  @BUG-006 @task3-regression
+  @CAT-UI-017 @BUG-006 @task3-regression @knownBug
   Scenario: Remove a deleted main category from the parent filter immediately
     Given these main categories exist in order: "Orchids,Moss"
     When the Admin opens the category list

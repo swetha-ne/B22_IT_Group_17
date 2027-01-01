@@ -1,0 +1,95 @@
+{
+  "caseIds": [
+    "@CAT-API-001",
+    "@CAT-API-002",
+    "@CAT-API-003",
+    "@CAT-API-004",
+    "@CAT-API-005",
+    "@CAT-API-006",
+    "@CAT-API-007",
+    "@CAT-API-008",
+    "@CAT-API-009",
+    "@CAT-API-010",
+    "@CAT-API-011",
+    "@CAT-API-012",
+    "@CAT-API-013",
+    "@CAT-API-014",
+    "@CAT-API-015",
+    "@CAT-UI-001",
+    "@CAT-UI-002",
+    "@CAT-UI-003",
+    "@CAT-UI-004",
+    "@CAT-UI-005",
+    "@CAT-UI-006",
+    "@CAT-UI-007",
+    "@CAT-UI-008",
+    "@CAT-UI-009",
+    "@CAT-UI-010",
+    "@CAT-UI-011",
+    "@CAT-UI-012",
+    "@CAT-UI-013",
+    "@CAT-UI-014",
+    "@CAT-UI-015",
+    "@CAT-UI-016",
+    "@CAT-UI-017"
+  ],
+  "requiredTags": {
+    "@CAT-API-008": [
+      "@api",
+      "@knownBug",
+      "@BUG-003"
+    ],
+    "@CAT-API-012": [
+      "@api",
+      "@knownBug",
+      "@KNOWN-ACCENT-COLLATION"
+    ],
+    "@CAT-UI-016": [
+      "@ui",
+      "@task3-regression",
+      "@knownBug",
+      "@BUG-002"
+    ],
+    "@CAT-UI-017": [
+      "@ui",
+      "@task3-regression",
+      "@knownBug",
+      "@BUG-006"
+    ]
+  },
+  "knownFailures": {
+    "@CAT-API-008": {
+      "bug": "BUG-003",
+      "step": "the category API rejects the numeric name without creating a category",
+      "patterns": [
+        "\"message\"\\s*:\\s*\"Category created successfully\"",
+        "\"name\"\\s*:\\s*\"123\"",
+        "expected: <400> but was: <201>"
+      ]
+    },
+    "@CAT-API-012": {
+      "bug": "KNOWN-ACCENT-COLLATION",
+      "step": "the category API saves \"Café\" as the new main name of \"Veranda\"",
+      "patterns": [
+        "Category name already exists",
+        "expected: <200> but was: <409>"
+      ]
+    },
+    "@CAT-UI-016": {
+      "bug": "BUG-002",
+      "step": "the category search field is empty and the URL has no search parameter",
+      "patterns": [
+        "Multiple Failures \\(1 failure\\)",
+        "Search field should be cleared.*expected: <> but was: <Ferns>"
+      ]
+    },
+    "@CAT-UI-017": {
+      "bug": "BUG-006",
+      "step": "the category parent filter omits \"Orchids\" and still offers \"Moss\"",
+      "patterns": [
+        "Multiple Failures \\(1 failure\\)",
+        "Parent choices: \\[[^\\]\\r\\n]*\\bOrchids\\b[^\\]\\r\\n]*\\].*expected: <false> but was: <true>"
+      ]
+    }
+  }
+}

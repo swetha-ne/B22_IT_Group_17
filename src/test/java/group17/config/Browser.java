@@ -16,6 +16,11 @@ public final class Browser {
         return switch (Settings.value("browser")) {
             case "chrome" -> {
                 var options = new ChromeOptions().addArguments(arguments);
+                String binary = System.getenv("QA_CHROME_BINARY");
+                if (binary != null && !binary.isBlank()) options.setBinary(binary);
+                if (Boolean.parseBoolean(System.getenv("QA_CHROME_NO_SANDBOX"))) {
+                    options.addArguments("--no-sandbox");
+                }
                 var builder = new ChromeDriverService.Builder();
                 String path = System.getenv("QA_CHROMEDRIVER");
                 if (path != null && !path.isBlank()) builder.usingDriverExecutable(new File(path));
