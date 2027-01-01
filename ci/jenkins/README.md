@@ -39,6 +39,24 @@ aws ssm start-session --region ap-southeast-1 --target INSTANCE_ID --document-na
 
 Open `http://127.0.0.1:18080` while the tunnel is active. Each member needs separately authorized SSM access or an administrator-configured private network path. The Jenkins login alone cannot establish an SSM tunnel.
 
+### Optional public HTTPS access
+
+For a short-lived group lab with a public IPv4 address, `public-https.sh` configures Nginx and a trusted Let's Encrypt IP-address certificate on the same EC2 host. Jenkins stays bound to the host loopback interface. The member and administrator roles remain active.
+
+Run the following phases on EC2 through an authorized Systems Manager root session.
+
+```bash
+bash ci/jenkins/public-https.sh prepare PUBLIC_IPV4
+# Authorize inbound TCP 80 in the lab security group and verify the ACME probe.
+bash ci/jenkins/public-https.sh enable PUBLIC_IPV4
+bash ci/jenkins/public-https.sh configure-jenkins PUBLIC_IPV4
+# Authorize inbound TCP 443 after the certificate and proxy checks succeed.
+```
+
+Port 80 redirects ordinary requests to HTTPS and permits ACME validation. Port 443 is the public dashboard. Ports 8080 and the application/database ports stay private. Nginx rate-limits browser login requests. The public certificate is tied to the current EC2 IPv4 address. If the instance is stopped and its address changes, configure a new certificate for the new address.
+
+Check that anonymous job API requests return 401 or 403, member credentials can authenticate, existing job permissions hold, and the Linux agent remains online. The same host, address and disk are used. The certificate is free.
+
 Test 224002L first. Run twice with a fresh database and review Allure evidence. Check `free -m`, `docker stats --no-stream`, `df -h` and CPU credits. If sustained swap or OOM prevents reliable execution, stop the instance, resize to t3a.large and restart it.
 
 ## Enrolling the other modules
