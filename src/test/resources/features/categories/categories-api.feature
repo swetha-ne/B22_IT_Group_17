@@ -41,3 +41,11 @@ Feature: Admin category management API
     Then the category API returns 201 with success true and message "Category created successfully"
     And the created category is named "Ivy" with no parent
     And its saved category name is "Ivy" with no parent
+
+  @CAT-API-006
+  Scenario: Reject an eleven-character category name
+    Given the Admin records the category count
+    When the Admin submits the main category name "ABCDEFGHIJK"
+    Then the category API returns 400 with success false and message "Validation failed"
+    And the category API field "name" has error "Category name must be between 3 and 10 characters"
+    And the stored category count is unchanged
