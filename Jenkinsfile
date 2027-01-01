@@ -43,6 +43,9 @@ pipeline {
                         }
                     }
                     def tags = params.TAGS?.trim() ?: defaults.tags ?: ''
+                    if (!(tags ==~ /[A-Za-z0-9_@(). -]*/)) {
+                        error('Use ordinary Cucumber tags, spaces, parentheses and logical operators.')
+                    }
                     def customCheck = fileExists("${profile}.ps1") && tags == defaults.tags
                     def bindings = []
                     ['client', 'admin'].each { role ->
@@ -63,7 +66,10 @@ pipeline {
                             }
                         '''
                         withCredentials(bindings) {
-                            bat(customCheck ? 'mvn -B clean test -Dmaven.test.failure.ignore=true' : 'mvn -B clean test')
+                            def command = 'mvn -B clean test'
+                            if (tags) { command += ' "-Dcucumber.filter.tags=%CUCUMBER_FILTER_TAGS%"' }
+                            if (customCheck) { command += ' -Dmaven.test.failure.ignore=true' }
+                            bat command
                         }
                     }
                     def validator = customCheck ? "${profile}.ps1" : 'ci/check-results.ps1'
