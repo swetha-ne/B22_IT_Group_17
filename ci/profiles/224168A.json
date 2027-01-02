@@ -1,0 +1,81 @@
+{
+  "caseIds": [
+    "@TC-SALES-API-01", "@TC-SALES-API-02", "@TC-SALES-API-03", "@TC-SALES-API-04",
+    "@TC-SALES-API-05", "@TC-SALES-API-06", "@TC-SALES-API-07", "@TC-SALES-API-08",
+    "@TC-SALES-API-09", "@TC-SALES-API-10", "@TC-SALES-API-11", "@TC-SALES-API-12",
+    "@TC-SALES-API-13", "@TC-SALES-API-14", "@TC-SALES-API-15", "@TC-SALES-API-16",
+    "@TC-SALES-UI-01", "@TC-SALES-UI-02", "@TC-SALES-UI-03", "@TC-SALES-UI-04",
+    "@TC-SALES-UI-05", "@TC-SALES-UI-06", "@TC-SALES-UI-07", "@TC-SALES-UI-08",
+    "@TC-SALES-UI-09", "@TC-SALES-UI-10", "@TC-SALES-UI-11", "@TC-SALES-UI-12",
+    "@TC-SALES-UI-13", "@TC-SALES-UI-14", "@TC-SALES-UI-15", "@TC-SALES-UI-16",
+    "@TC-SALES-UI-17"
+  ],
+  "requiredTags": {
+    "@TC-SALES-API-01": ["@api"],
+    "@TC-SALES-API-02": ["@api"],
+    "@TC-SALES-API-03": ["@api"],
+    "@TC-SALES-API-04": ["@api"],
+    "@TC-SALES-API-05": ["@api"],
+    "@TC-SALES-API-06": ["@api"],
+    "@TC-SALES-API-07": ["@api"],
+    "@TC-SALES-API-08": ["@api", "@knownBug", "@BUG-021"],
+    "@TC-SALES-API-09": ["@api"],
+    "@TC-SALES-API-10": ["@api"],
+    "@TC-SALES-API-11": ["@api"],
+    "@TC-SALES-API-12": ["@api"],
+    "@TC-SALES-API-13": ["@api"],
+    "@TC-SALES-API-14": ["@api"],
+    "@TC-SALES-API-15": ["@api"],
+    "@TC-SALES-API-16": ["@api", "@knownBug", "@BUG-015"],
+    "@TC-SALES-UI-01": ["@ui"],
+    "@TC-SALES-UI-02": ["@ui"],
+    "@TC-SALES-UI-03": ["@ui"],
+    "@TC-SALES-UI-04": ["@ui"],
+    "@TC-SALES-UI-05": ["@ui"],
+    "@TC-SALES-UI-06": ["@ui"],
+    "@TC-SALES-UI-07": ["@ui"],
+    "@TC-SALES-UI-08": ["@ui"],
+    "@TC-SALES-UI-09": ["@ui"],
+    "@TC-SALES-UI-10": ["@ui"],
+    "@TC-SALES-UI-11": ["@ui"],
+    "@TC-SALES-UI-12": ["@ui"],
+    "@TC-SALES-UI-13": ["@ui"],
+    "@TC-SALES-UI-14": ["@ui"],
+    "@TC-SALES-UI-15": ["@ui", "@knownBug", "@BUG-016", "@BUG-021"],
+    "@TC-SALES-UI-16": ["@ui", "@knownBug", "@BUG-017"],
+    "@TC-SALES-UI-17": ["@ui", "@knownBug", "@BUG-018"]
+  },
+  "knownFailures": {
+    "@TC-SALES-API-08": {
+      "bug": "BUG-021",
+      "step": "the plant has 10 left in stock",
+      "patterns": ["Stock of Sale Plant \\w+ ==> expected: <10> but was: <12>"]
+    },
+    "@TC-SALES-API-16": {
+      "bug": "BUG-015",
+      "step": "the sales list is empty",
+      "patterns": ["Unexpected server error", "expected: <200> but was: <500>"]
+    },
+    "@TC-SALES-UI-15": {
+      "bug": "BUG-016",
+      "step": "the Client sees only their own purchases, and the Plant list has 10 of the plant in stock",
+      "patterns": [
+        "Number of purchases of \\S+ ==> expected: <0> but was: <1>",
+        "expected: <\\[Sale Plant \\w+ \\(Stock: 10\\)\\]> but was: <\\[Sale Plant \\w+ \\(Stock: 12\\)\\]>"
+      ]
+    },
+    "@TC-SALES-UI-16": {
+      "bug": "BUG-017",
+      "step": "the top bar shows \"QA Training App · Admin\"",
+      "patterns": ["expected: <QA Training App . Admin> but was: <QA Traning App . Admin>"]
+    },
+    "@TC-SALES-UI-17": {
+      "bug": "BUG-018",
+      "step": "both pages show the total number of plants with a thousands separator",
+      "patterns": [
+        "expected: <\\[Showing 1.10 of 1,(\\d{3}) plants, Showing 1.12 of 1,\\1 plants\\]>",
+        "but was: <\\[Showing 1.10 of 1(\\d{3}) plants, Showing 1.12 of 1\\1 plants\\]>"
+      ]
+    }
+  }
+}
